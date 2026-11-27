@@ -3,14 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, CheckCircle2, LogIn, LogOut, AlertCircle, Loader2, Search } from "lucide-react";
 import QRScanner from "@/components/dashboard/QRScanner";
-import { attendanceApi, ScanResult } from "@/lib/api";
+import { attendanceApi, staffAttendanceApi, ScanResult, StaffScanResult } from "@/lib/api";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
+import MyAttendanceCard from "@/components/staff-attendance/MyAttendanceCard";
 
 interface ScanEntry {
   id: number;
+  /** Admission number, or staff number for staff cards */
   admissionNumber: string;
   studentName?: string;
-  event?: ScanResult["event"];
+  event?: ScanResult["event"] | StaffScanResult["event"];
+  /** Set for staff scans: the staff member's role, and whether they were marked late */
+  staffRole?: string;
+  late?: boolean;
   error?: string;
   at: Date;
 }
@@ -30,25 +35,42 @@ const eventCopy: Record<ScanResult["event"], { label: string; tone: string; Icon
 type ScanMode = "checkIn" | "checkOut";
 const MODE_STORAGE_KEY = "leoned_scanner_mode";
 
-/** Student cards encode JSON with an admissionNumber; older cards hold the number as plain text. */
-function readAdmissionNumber(decodedText: string): { admissionNumber?: string; error?: string } {
+interface CardRead {
+  number?: string;
+  isStaff?: boolean;
+  error?: string;
+}
+
+/** Staff numbers look like STF-0001, so a typed number can be told apart from an admission number. */
+const isStaffNumber = (value: string) => /^STF-\d+$/i.test(value.trim());
+
+/**
+ * Student cards encode JSON with an admissionNumber; older cards hold the number as plain text.
+ * Staff cards encode JSON with type "staff" and a staffNumber.
+ */
+function readCard(decodedText: string): CardRead {
   try {
     const data = JSON.parse(decodedText);
-    if (data?.type === "staff") return { error: "scan.staff_card" };
+    if (data?.type === "staff") {
+      return data.staffNumber ? { number: String(data.staffNumber), isStaff: true } : { error: "scan.not_student" };
+    }
     const admissionNumber = data?.admissionNumber || data?.studentId || data?.id;
-    return admissionNumber ? { admissionNumber: String(admissionNumber) } : { error: "scan.not_student" };
+    return admissionNumber ? { number: String(admissionNumber) } : { error: "scan.not_student" };
   } catch {
-    return decodedText.trim() ? { admissionNumber: decodedText.trim() } : { error: "scan.empty_qr" };
+    const text = decodedText.trim();
+    return text ? { number: text, isStaff: isStaffNumber(text) } : { error: "scan.empty_qr" };
   }
 }
 
 const todayLocal = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in the device's time zone
 
 export default function AttendanceScannerPage() {
-  const { t, language } = useLanguage();
+  const { t, tv, language } = useLanguage();
   const [isScanning, setIsScanning] = useState(true);
   // Explicit check-in/check-out so a student scanned in twice is never checked out by mistake
   const [mode, setMode] = useState<ScanMode>("checkIn");
+  // Attendance officers see their own attendance here, since the scanner is their home page
+  const [isOfficer, setIsOfficer] = useState(false);
   const [manualNumber, setManualNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [entries, setEntries] = useState<ScanEntry[]>([]);
@@ -58,6 +80,7 @@ export default function AttendanceScannerPage() {
   useEffect(() => {
     try {
       if (localStorage.getItem(MODE_STORAGE_KEY) === "checkOut") setMode("checkOut");
+      setIsOfficer(JSON.parse(localStorage.getItem("leoned_user") || "{}").role === "AttendanceOfficer");
     } catch {}
   }, []);
 
@@ -67,13 +90,21 @@ export default function AttendanceScannerPage() {
     try { localStorage.setItem(MODE_STORAGE_KEY, next); } catch {}
   };
 
-  const record = async (admissionNumber: string) => {
+  const record = async (number: string, isStaff = false) => {
     setIsSubmitting(true);
-    const entry: ScanEntry = { id: nextId.current++, admissionNumber, at: new Date() };
+    const entry: ScanEntry = { id: nextId.current++, admissionNumber: number, at: new Date() };
     try {
-      const result = await attendanceApi.scanIdCard(admissionNumber, todayLocal(), "Present", "Scanned QR Code", mode);
-      entry.studentName = result?.studentName;
-      entry.event = result?.event || "Marked";
+      if (isStaff) {
+        const result = await staffAttendanceApi.scan(number, todayLocal(), mode);
+        entry.studentName = result?.staffName;
+        entry.event = result?.event;
+        entry.staffRole = result?.role;
+        entry.late = result?.event === "CheckIn" && result?.status === "Late";
+      } else {
+        const result = await attendanceApi.scanIdCard(number, todayLocal(), "Present", "Scanned QR Code", mode);
+        entry.studentName = result?.studentName;
+        entry.event = result?.event || "Marked";
+      }
     } catch (err) {
       entry.error = err instanceof Error ? err.message : "scan.record_failed";
     } finally {
@@ -87,12 +118,18 @@ export default function AttendanceScannerPage() {
     if (lastRead.current && lastRead.current.text === decodedText && now - lastRead.current.at < DUPLICATE_WINDOW_MS) return;
     lastRead.current = { text: decodedText, at: now };
 
-    const { admissionNumber, error } = readAdmissionNumber(decodedText);
-    if (error || !admissionNumber) {
+    const { number, isStaff, error } = readCard(decodedText);
+    if (error || !number) {
       setEntries(prev => [{ id: nextId.current++, admissionNumber: "", error, at: new Date() }, ...prev].slice(0, 50));
       return;
     }
-    record(admissionNumber);
+    record(number, isStaff);
+  };
+
+  // Who a scan was for, e.g. "Mrs Okafor · Staff (Teacher)"
+  const entryName = (entry: ScanEntry) => {
+    const name = entry.studentName || entry.admissionNumber;
+    return entry.staffRole ? `${name} · ${t("satt.staff_tag", { role: tv("role", entry.staffRole) })}` : name;
   };
 
   const latest = entries[0];
@@ -104,7 +141,7 @@ export default function AttendanceScannerPage() {
         <div>
           <h1 className="text-3xl font-bold text-[#053d26]">{t("layout.nav.scan_attendance")}</h1>
           <p className="text-gray-600 text-sm mt-1">
-            {t("scan.subtitle", { date: new Date().toLocaleDateString(localeFor(language), { weekday: "long", day: "numeric", month: "long" }) })}
+            {t("satt.scan_subtitle", { date: new Date().toLocaleDateString(localeFor(language), { weekday: "long", day: "numeric", month: "long" }) })}
           </p>
         </div>
         <button
@@ -149,9 +186,12 @@ export default function AttendanceScannerPage() {
         >
           {latest.error ? <AlertCircle className="h-8 w-8 shrink-0" /> : latestCopy && <latestCopy.Icon className="h-8 w-8 shrink-0" />}
           <div>
-            <p className="text-lg font-black">{latest.error ? t("scan.not_recorded") : latestCopy ? t(latestCopy.label) : ""}</p>
+            <p className="text-lg font-black">
+              {latest.error ? t("scan.not_recorded") : latestCopy ? t(latestCopy.label) : ""}
+              {latest.late && <span className="ml-2 align-middle text-xs font-bold uppercase rounded-full bg-amber-100 text-amber-800 px-2 py-0.5">{t("satt.st.Late")}</span>}
+            </p>
             <p className="text-sm">
-              {latest.error ? t(latest.error) : `${latest.studentName || latest.admissionNumber} · ${latest.at.toLocaleTimeString(localeFor(language), { hour: "numeric", minute: "2-digit", hour12: true })}`}
+              {latest.error ? t(latest.error) : `${entryName(latest)} · ${latest.at.toLocaleTimeString(localeFor(language), { hour: "numeric", minute: "2-digit", hour12: true })}`}
             </p>
           </div>
         </div>
@@ -167,7 +207,7 @@ export default function AttendanceScannerPage() {
         onSubmit={(e) => {
           e.preventDefault();
           if (manualNumber.trim()) {
-            record(manualNumber.trim());
+            record(manualNumber.trim(), isStaffNumber(manualNumber));
             setManualNumber("");
           }
         }}
@@ -180,7 +220,7 @@ export default function AttendanceScannerPage() {
             id="manual-admission"
             value={manualNumber}
             onChange={(e) => setManualNumber(e.target.value)}
-            placeholder={t("scan.manual_ph")}
+            placeholder={t("satt.scan_manual_ph")}
             className="w-full rounded-xl bg-gray-100 pl-9 pr-4 py-3 text-sm text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26]"
           />
         </div>
@@ -194,6 +234,8 @@ export default function AttendanceScannerPage() {
         </button>
       </form>
 
+      {isOfficer && <MyAttendanceCard />}
+
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
         <h2 className="px-5 py-4 border-b border-gray-100 font-bold text-gray-900">Scans this session ({entries.length})</h2>
         {entries.length === 0 ? (
@@ -203,9 +245,10 @@ export default function AttendanceScannerPage() {
             {entries.map(entry => (
               <li key={entry.id} className="px-5 py-3 flex items-center justify-between gap-3 text-sm">
                 <div className="min-w-0">
-                  <p className="font-bold text-gray-900 truncate">{entry.studentName || entry.admissionNumber || t("scan.unreadable")}</p>
+                  <p className="font-bold text-gray-900 truncate">{entry.studentName || entry.admissionNumber ? entryName(entry) : t("scan.unreadable")}</p>
                   <p className={`text-xs ${entry.error ? "text-red-600" : "text-gray-500"}`}>
                     {entry.error ? t(entry.error) : (entry.event ? t(eventCopy[entry.event].label) : "")}
+                    {entry.late && <span className="ml-1.5 font-bold text-amber-700">· {t("satt.st.Late")}</span>}
                   </p>
                 </div>
                 <span className="text-xs text-gray-400 shrink-0">

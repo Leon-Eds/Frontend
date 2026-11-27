@@ -1,6 +1,7 @@
 "use client";
 
 import IdCard from "@/components/shared/IdCard";
+import StudentAttendanceCard from "@/components/student-attendance/StudentAttendanceCard";
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
@@ -409,6 +410,8 @@ export default function StudentsPage() {
           </div>
         </div>
       </div>
+
+      <StudentAttendanceCard />
 
       {/* Directory Section */}
       {isLoading ? (

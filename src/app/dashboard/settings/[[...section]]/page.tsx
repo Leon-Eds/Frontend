@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Settings, Bell, Lock, Palette, Globe, Building2, Save, Loader2, AlertCircle, CheckCircle2, X, Key, Download, Activity, Sun, Moon, RefreshCw, Check, CreditCard, Camera, Banknote, UserCircle, PenTool } from "lucide-react";
 import { authApi, studentApi, schoolApi, paymentApi, uploadToCloudinary, teacherPortalApi } from "@/lib/api";
-import { useLanguage, Language, languages } from "@/components/LanguageProvider";
+import { useLanguage, Language, languages, localeFor } from "@/components/LanguageProvider";
 import SignaturePad from "@/components/shared/SignaturePad";
 
 type SettingsSection = 'school' | 'profile' | 'notifications' | 'security' | 'appearance' | 'localization' | 'advanced' | 'billing' | 'financeSetup' | null;
@@ -59,6 +59,11 @@ export default function SettingsPage() {
   const [attendanceEmails, setAttendanceEmails] = useState(true);
   const [attendanceNotifyOn, setAttendanceNotifyOn] = useState<string[]>(["Present", "Absent", "Late"]);
   const [checkOutEnabled, setCheckOutEnabled] = useState(false);
+  // Staff attendance rules: late check-ins (off by default), working days and the school's time zone
+  const [staffLateEnabled, setStaffLateEnabled] = useState(false);
+  const [staffLateAfter, setStaffLateAfter] = useState("08:00");
+  const [staffWorkDays, setStaffWorkDays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [schoolTimeZone, setSchoolTimeZone] = useState("Africa/Lagos");
   const [isSavingAttendance, setIsSavingAttendance] = useState(false);
   const [isDownloadingCard, setIsDownloadingCard] = useState(false);
 
@@ -211,6 +216,10 @@ export default function SettingsPage() {
               if (Array.isArray(attendanceSettings.notifyOn)) setAttendanceNotifyOn(attendanceSettings.notifyOn);
             }
             setCheckOutEnabled(Boolean(school?.attendanceCheckOutEnabled));
+            setStaffLateEnabled(Boolean(school?.staffLateEnabled));
+            if (school?.staffLateAfter) setStaffLateAfter(school.staffLateAfter);
+            if (Array.isArray(school?.staffWorkDays)) setStaffWorkDays(school.staffWorkDays);
+            if (school?.timeZone) setSchoolTimeZone(school.timeZone);
             setSchoolLoaded(true);
             
             // Attempt to load theme and font if they are coming from the backend directly
@@ -1111,6 +1120,63 @@ export default function SettingsPage() {
                 </div>
                 <input type="checkbox" checked={checkOutEnabled} onChange={(e) => setCheckOutEnabled(e.target.checked)} className="h-5 w-5 accent-[#053d26]" />
               </label>
+              <div className="border-t border-gray-100 pt-4 space-y-4">
+                <div>
+                  <h4 className="font-bold text-gray-900 text-sm">{t("satt.nav")}</h4>
+                  <p className="text-xs text-gray-500 mt-1">{t("satt.set_d")}</p>
+                </div>
+                <label className="flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <h4 className="font-bold text-gray-900 text-sm">{t("satt.set_late")}</h4>
+                    <p className="text-xs text-gray-500 mt-1">{t("satt.set_late_d")}</p>
+                  </div>
+                  <input type="checkbox" checked={staffLateEnabled} onChange={(e) => setStaffLateEnabled(e.target.checked)} className="h-5 w-5 accent-[#053d26]" />
+                </label>
+                {staffLateEnabled && (
+                  <label className="flex items-center justify-between gap-4 pl-1">
+                    <span className="text-sm font-medium text-gray-700">{t("satt.set_late_after")}</span>
+                    <input
+                      type="time"
+                      value={staffLateAfter}
+                      onChange={(e) => e.target.value && setStaffLateAfter(e.target.value)}
+                      className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#053d26]"
+                    />
+                  </label>
+                )}
+                <fieldset>
+                  <legend className="font-bold text-gray-900 text-sm">{t("satt.set_work_days")}</legend>
+                  <p className="text-xs text-gray-500 mt-1 mb-2">{t("satt.set_work_days_d")}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {[1, 2, 3, 4, 5, 6, 0].map(day => (
+                      <label key={day} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 text-sm font-medium text-gray-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={staffWorkDays.includes(day)}
+                          onChange={(e) => setStaffWorkDays(prev => e.target.checked ? [...prev, day] : prev.filter(d => d !== day))}
+                          className="accent-[#053d26]"
+                        />
+                        {/* 2023-01-01 was a Sunday, so day n of that week has weekday n */}
+                        {new Date(2023, 0, 1 + day).toLocaleDateString(localeFor(language), { weekday: "short" })}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <label className="flex items-center justify-between gap-4">
+                  <div>
+                    <h4 className="font-bold text-gray-900 text-sm">{t("satt.set_tz")}</h4>
+                    <p className="text-xs text-gray-500 mt-1">{t("satt.set_tz_d")}</p>
+                  </div>
+                  <select
+                    value={schoolTimeZone}
+                    onChange={(e) => setSchoolTimeZone(e.target.value)}
+                    className="max-w-[12rem] rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#053d26]"
+                  >
+                    {Array.from(new Set([schoolTimeZone, ...(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [])])).map(zone => (
+                      <option key={zone} value={zone}>{zone.replace(/_/g, " ")}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
               <div className="flex justify-end">
                 <button
                   onClick={async () => {
@@ -1124,6 +1190,10 @@ export default function SettingsPage() {
                       await schoolApi.update(sId, {
                         notificationSettings: { attendance: { enabled: attendanceEmails, notifyOn: attendanceNotifyOn } },
                         attendanceCheckOutEnabled: checkOutEnabled,
+                        staffLateEnabled,
+                        staffLateAfter,
+                        staffWorkDays,
+                        timeZone: schoolTimeZone,
                       });
                       setToast({ message: t("set.att_saved"), type: "success" });
                     } catch (err) {

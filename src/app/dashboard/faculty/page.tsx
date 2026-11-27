@@ -9,6 +9,8 @@ import toast from 'react-hot-toast';
 import { useAnnouncementsRefresh } from "@/hooks/useAnnouncementsRefresh";
 import TeacherMessages from '@/components/faculty/TeacherMessages';
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
+import StaffAttendanceCard from '@/components/staff-attendance/StaffAttendanceCard';
+import MyAttendanceCard from '@/components/staff-attendance/MyAttendanceCard';
 export function FacultyDirectory() {
   const { t } = useLanguage();
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -264,6 +266,8 @@ export function FacultyDirectory() {
           <p className="text-xs text-gray-500">{t("fac.currently_showing")}</p>
         </div>
       </div>
+
+      <StaffAttendanceCard />
 
       {/* Directory Section */}
       {isLoading ? (
@@ -1317,6 +1321,8 @@ export function FacultyHomepage() {
           ))}
         </div>
       )}
+
+      <MyAttendanceCard />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

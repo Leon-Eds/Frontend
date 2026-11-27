@@ -22,8 +22,9 @@ import { students } from "./students";
 import { common } from "./common";
 import { layout } from "./layout";
 import { dashboard } from "./dashboard";
+import { staffAttendance } from "./staffAttendance";
 
-const pages: PageDict[] = [common, layout, dashboard, students, enroll, classes, faculty, teacher, attendance, results, staff, finance, approvals, reports, comms, rollover, settings, portal, scanner, superadmin, superadmin2, auth, register];
+const pages: PageDict[] = [common, layout, dashboard, students, enroll, classes, faculty, teacher, attendance, results, staff, finance, approvals, reports, comms, rollover, settings, portal, scanner, staffAttendance, superadmin, superadmin2, auth, register];
 
 /** Dashboard and portal dictionaries, merged into LanguageProvider. Missing keys fall back to English. */
 export const appTranslations: Record<string, Record<string, string>> = {};

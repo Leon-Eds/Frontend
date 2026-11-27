@@ -26,8 +26,8 @@ export default function DashboardLayout({
         try {
           const user = JSON.parse(userStr);
           const role = user.role?.toLowerCase() || "";
-          // Attendance officers only have the scanner and their own settings
-          if (role === "attendanceofficer" && !pathname.startsWith("/dashboard/scanner") && !pathname.startsWith("/dashboard/settings")) {
+          // Attendance officers only have the scanner, their own attendance and their own settings
+          if (role === "attendanceofficer" && !pathname.startsWith("/dashboard/scanner") && !pathname.startsWith("/dashboard/my-attendance") && !pathname.startsWith("/dashboard/settings")) {
             router.replace("/dashboard/scanner");
           }
           if (role === "student" || role === "parent" || role === "guardian") {

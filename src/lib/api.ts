@@ -447,6 +447,7 @@ export interface Staff {
   email: string;
   phone?: string;
   role: string;
+  staffNumber?: string;
   isActive: boolean;
   createdAt?: string;
   imageUrl?: string;
@@ -661,6 +662,10 @@ export interface UpdateSchoolRequest {
     attendance: { enabled: boolean; notifyOn: string[] };
   };
   attendanceCheckOutEnabled?: boolean;
+  staffLateEnabled?: boolean;
+  staffLateAfter?: string;
+  staffWorkDays?: number[];
+  timeZone?: string;
 }
 
 export interface UpdateSchoolPlanRequest {
@@ -993,7 +998,45 @@ export interface ScanResult {
   checkOutAt?: string;
 }
 
+export interface ClassAttendanceSummary {
+  classId: string;
+  className: string;
+  formTeacherName: string | null;
+  totalStudents: number;
+  presentCount: number;
+  absentCount: number;
+  lateCount: number;
+  markedCount: number;
+  unmarkedCount: number;
+  attendancePercentage: number;
+}
+
+export interface DailyAttendanceSummary {
+  date: string;
+  totalClasses: number;
+  overallTotalStudents: number;
+  overallPresentCount: number;
+  overallAbsentCount: number;
+  overallLateCount: number;
+  overallAttendancePercentage: number;
+  classes: ClassAttendanceSummary[];
+}
+
+export interface ClassAttendanceSheet {
+  classId: string;
+  className: string;
+  date: string;
+  records: { studentId: string; fullName: string; admissionNumber: string; profilePictureUrl: string; status: 'Present' | 'Absent' | 'Late' | null; remarks: string; checkInAt: string | null; checkOutAt: string | null }[];
+}
+
 export const attendanceApi = {
+  // School-wide student attendance for a day, per class (admin)
+  getDailySummary: async (date: string): Promise<DailyAttendanceSummary> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/attendance/daily-summary?date=${date}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<DailyAttendanceSummary>(res);
+  },
   recordDailyAttendance: async (classId: string, date: string, records: { studentId: string; status: 'Present' | 'Absent' | 'Late'; remarks?: string }[]) => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/attendance/class/${classId}`, {
       method: 'POST',
@@ -1042,6 +1085,148 @@ export const attendanceApi = {
       body: JSON.stringify({ admissionNumber, date, status, remarks, ...(mode ? { mode } : {}) }),
     });
     return handleResponse<ScanResult>(res);
+  },
+};
+
+// Staff attendance: teachers, bursars and attendance officers
+export type StaffAttendanceStatus = 'Present' | 'Late' | 'Absent' | 'Excused';
+/** NotIn: expected today but not checked in yet. DayOff: not a working day. NoRecord: before attendance was taken for them. */
+export type StaffDayState = StaffAttendanceStatus | 'NotIn' | 'DayOff' | 'NoRecord';
+
+export interface StaffMember {
+  userId: string;
+  fullName: string;
+  role: string;
+  staffNumber: string;
+  profilePictureUrl: string;
+  joinedOn: string;
+}
+
+export interface StaffScanResult {
+  event: 'CheckIn' | 'CheckOut' | 'AlreadyCheckedIn' | 'AlreadyCheckedOut' | 'NotCheckedIn';
+  staffName: string;
+  role: string;
+  staffNumber: string;
+  status?: StaffAttendanceStatus;
+  time?: string;
+  checkInAt?: string;
+  checkOutAt?: string;
+}
+
+export interface StaffRegister {
+  date: string;
+  today: string;
+  isWorkingDay: boolean;
+  dayOffReason: string | null;
+  checkOutEnabled: boolean;
+  lateEnabled: boolean;
+  lateAfter: string;
+  summary: { total: number; present: number; late: number; absent: number; excused: number; notIn: number };
+  staff: (StaffMember & { status: StaffDayState; checkInAt: string | null; checkOutAt: string | null; remarks: string })[];
+}
+
+export interface StaffAttendanceHistory {
+  staff: StaffMember;
+  from: string;
+  to: string;
+  totals: { workingDays: number; present: number; late: number; absent: number; excused: number; attendanceRate: number | null };
+  days: { date: string; isWorkingDay: boolean; dayOffReason: string | null; status: StaffDayState; checkInAt: string | null; checkOutAt: string | null; remarks: string }[];
+}
+
+export interface SchoolDayOff {
+  id: string;
+  date: string;
+  reason: string;
+}
+
+const rangeQuery = (from?: string, to?: string) => {
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const query = params.toString();
+  return query ? `?${query}` : '';
+};
+
+export const staffAttendanceApi = {
+  // mode forces a check-in or check-out; omit it to follow the school's check-out setting
+  scan: async (staffNumber: string, date: string, mode?: 'checkIn' | 'checkOut'): Promise<StaffScanResult> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/scan`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ staffNumber, date, ...(mode ? { mode } : {}) }),
+    });
+    return handleResponse<StaffScanResult>(res);
+  },
+  getRegister: async (date?: string): Promise<StaffRegister> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance${date ? `?date=${date}` : ''}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<StaffRegister>(res);
+  },
+  mark: async (date: string, records: { userId: string; status: StaffAttendanceStatus; remarks?: string }[]) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/mark`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ date, records }),
+    });
+    return handleResponse(res);
+  },
+  clear: async (userId: string, date: string) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/clear`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ userId, date }),
+    });
+    return handleResponse(res);
+  },
+  getHistory: async (userId: string, from?: string, to?: string): Promise<StaffAttendanceHistory> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/staff/${userId}/history${rangeQuery(from, to)}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<StaffAttendanceHistory>(res);
+  },
+  getMyHistory: async (from?: string, to?: string): Promise<StaffAttendanceHistory> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/me${rangeQuery(from, to)}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<StaffAttendanceHistory>(res);
+  },
+  getDaysOff: async (from?: string, to?: string): Promise<SchoolDayOff[]> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/days-off${rangeQuery(from, to)}`, {
+      headers: getAuthHeaders(),
+    });
+    const data = await handleResponse<SchoolDayOff[]>(res);
+    return Array.isArray(data) ? data : [];
+  },
+  addDayOff: async (date: string, reason?: string): Promise<SchoolDayOff> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/days-off`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ date, reason }),
+    });
+    return handleResponse<SchoolDayOff>(res);
+  },
+  removeDayOff: async (id: string) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/days-off/${id}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+  // Staff ID cards for any staff member (teachers, bursars, attendance officers)
+  downloadIdCardPdf: async (userId: string): Promise<Blob> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/staff/${userId}/idcard/pdf`, {
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error(`Failed to download staff ID card (${res.status})`);
+    return res.blob();
+  },
+  downloadMyIdCardPdf: async (): Promise<Blob> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/me/idcard/pdf`, {
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error(`Failed to download staff ID card (${res.status})`);
+    return res.blob();
   },
 };
 
