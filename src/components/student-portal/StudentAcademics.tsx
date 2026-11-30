@@ -6,10 +6,14 @@ import { resultApi, sessionApi, reportCardApi, schemeOfWorkApi, schoolApi } from
 import toast from "react-hot-toast";
 import { show, subjectPosition, formatAverage, ordinal } from "@/lib/result-display";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
+import { DEFAULT_GRADING_RULES, gradeFor, remarkFor, sortRules } from "@/lib/grading";
+import GradingKey from "@/components/shared/GradingKey";
+import type { GradingRule } from "@/lib/api";
 
 export default function StudentAcademics({ studentInfo }: { studentInfo: any }) {
   const { t, tv, language } = useLanguage();
   const [grades, setGrades] = useState<any[]>([]);
+  const [gradingRules, setGradingRules] = useState<GradingRule[]>(DEFAULT_GRADING_RULES);
   const [resultMetadata, setResultMetadata] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -215,24 +219,15 @@ export default function StudentAcademics({ studentInfo }: { studentInfo: any }) 
           return;
         }
 
+        // The scale this student's class is graded on comes with the result
+        const serverRules: GradingRule[] | undefined = rData?.result?.gradingKey || rData?.gradingKey;
+        const rules = Array.isArray(serverRules) && serverRules.length > 0 ? sortRules(serverRules) : DEFAULT_GRADING_RULES;
+        setGradingRules(rules);
+
         const mappedGrades = resultsArray.map((r: any) => {
           const total = Number(r.totalScore ?? r.total ?? 0);
-          let grade = r.grade;
-          if (!grade) {
-            if (total >= 70) grade = "A";
-            else if (total >= 60) grade = "B";
-            else if (total >= 50) grade = "C";
-            else if (total >= 45) grade = "D";
-            else if (total >= 40) grade = "E";
-            else grade = "F";
-          }
-          let remarkText = "";
-          if (grade.includes("A")) remarkText = "rc.excellent";
-          else if (grade.includes("B")) remarkText = "rc.very_good";
-          else if (grade.includes("C")) remarkText = "rc.good";
-          else if (grade.includes("D")) remarkText = "rc.fair";
-          else if (grade.includes("E")) remarkText = "rc.poor";
-          else remarkText = "rc.fail";
+          const grade = r.grade || gradeFor(rules, total);
+          const remarkText = r.gradeRemark || remarkFor(rules, total) || "-";
 
           return {
             name: r.subjectName || r.subject?.name || "—",
@@ -441,7 +436,7 @@ export default function StudentAcademics({ studentInfo }: { studentInfo: any }) 
                       <td className="py-2 px-1 border border-gray-300 font-bold text-[#053d26]">{g.grade}</td>
                       <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(g.classAvg)}</td>
                       <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(g.pos)}</td>
-                      <td className="py-2 px-2 border border-gray-300 text-gray-700 text-xs">{t(g.remark)}</td>
+                      <td className="py-2 px-2 border border-gray-300 text-gray-700 text-xs">{g.remark}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -456,17 +451,7 @@ export default function StudentAcademics({ studentInfo }: { studentInfo: any }) 
             </div>
 
             {/* Grading Key */}
-            <div className="mt-4 pb-4">
-              <h4 className="text-xs font-bold text-[#053d26] mb-2">{t("rc.key")}</h4>
-              <div className="flex flex-wrap gap-x-8 gap-y-2 text-[11px] text-gray-600 font-medium">
-                <div><span className="font-bold text-[#053d26]">A</span> 70-100 ({t("rc.excellent")})</div>
-                <div><span className="font-bold text-[#053d26]">B</span> 60-69 ({t("rc.very_good")})</div>
-                <div><span className="font-bold text-[#053d26]">C</span> 50-59 ({t("rc.good")})</div>
-                <div><span className="font-bold text-[#053d26]">D</span> 45-49 ({t("rc.fair")})</div>
-                <div><span className="font-bold text-[#053d26]">E</span> 40-44 ({t("rc.poor")})</div>
-                <div><span className="font-bold text-[#053d26]">F</span> 0-39 ({t("rc.fail")})</div>
-              </div>
-            </div>
+            <GradingKey rules={gradingRules} />
           </div>
 
           {/* --- PAGE 2 --- */}

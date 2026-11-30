@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Settings, Bell, Lock, Palette, Globe, Building2, Save, Loader2, AlertCircle, CheckCircle2, X, Key, Download, Activity, Sun, Moon, RefreshCw, Check, CreditCard, Camera, Banknote, UserCircle, PenTool } from "lucide-react";
+import { Settings, Bell, Lock, Palette, Globe, Building2, Save, Loader2, AlertCircle, CheckCircle2, X, Key, Download, Activity, Sun, Moon, RefreshCw, Check, CreditCard, Camera, Banknote, UserCircle, PenTool, Award } from "lucide-react";
 import { authApi, studentApi, schoolApi, paymentApi, uploadToCloudinary, teacherPortalApi } from "@/lib/api";
 import { useLanguage, Language, languages, localeFor } from "@/components/LanguageProvider";
 import SignaturePad from "@/components/shared/SignaturePad";
 
-type SettingsSection = 'school' | 'profile' | 'notifications' | 'security' | 'appearance' | 'localization' | 'advanced' | 'billing' | 'financeSetup' | null;
+type SettingsSection = 'school' | 'profile' | 'notifications' | 'security' | 'appearance' | 'localization' | 'advanced' | 'billing' | 'financeSetup' | 'grading' | null;
 
 const THEMES = [
   { id: 'forest', label: 'Forest', colors: ['#053d26', '#047857', '#34d399'] },
@@ -584,6 +584,7 @@ export default function SettingsPage() {
     { id: 'profile' as const, icon: UserCircle, title: t('set.sec.profile'), description: t('set.sec.profile_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
     { id: 'billing' as const, icon: CreditCard, title: t('layout.nav.billing_plans'), description: t('set.sec.billing_d'), color: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-900/20' },
     { id: 'financeSetup' as const, href: '/dashboard/finance/setup', icon: Banknote, title: t('set.sec.finance'), description: t('set.sec.finance_d'), color: 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-teal-900/20' },
+    { id: 'grading' as const, href: '/dashboard/grading', icon: Award, title: t('set.sec.grading'), description: t('set.sec.grading_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
     { id: 'notifications' as const, icon: Bell, title: t('layout.notif.title'), description: t('set.sec.notifications_d'), color: 'bg-gradient-to-br from-amber-500 to-[#b05e1c] text-white shadow-lg shadow-orange-900/20' },
     { id: 'security' as const, icon: Lock, title: t('set.sec.security'), description: t('set.sec.security_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
     { id: 'appearance' as const, icon: Palette, title: t('set.sec.appearance'), description: t('set.sec.appearance_d'), color: 'bg-gradient-to-br from-amber-500 to-[#b05e1c] text-white shadow-lg shadow-orange-900/20' },

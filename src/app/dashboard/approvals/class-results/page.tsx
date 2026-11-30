@@ -6,6 +6,8 @@ import { resultApi, sessionApi, classApi, teacherPortalApi, attendanceApi, subje
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { show, subjectPosition, formatAverage, ordinal } from "@/lib/result-display";
+import { useGradingRules, gradeFor, remarkFor } from "@/lib/grading";
+import GradingKey from "@/components/shared/GradingKey";
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
 
 function FormClassResultsInner() {
@@ -42,6 +44,8 @@ function FormClassResultsInner() {
   const [isProcessing, setIsProcessing] = useState(false);
   
   const currentResult = results[currentIndex];
+  const classGradingRules = useGradingRules(urlClassId);
+  const gradingRules = currentResult?.gradingKey?.length ? currentResult.gradingKey : classGradingRules;
   let sId = currentResult?.studentId || currentResult?.student?.id || currentResult?.id || currentIndex.toString();
   let subjects = currentResult?.subjects || currentResult?.subjectScores || [];
 
@@ -80,7 +84,7 @@ function FormClassResultsInner() {
     
     avg = currentResult.averageScore || currentResult.average || (computedAvg > 0 ? computedAvg : currentResult.totalScore) || 0;
     const numAvg = Number(avg) || 0;
-    computedGrade = currentResult.grade || (numAvg >= 75 ? "A+" : numAvg >= 70 ? "A" : numAvg >= 60 ? "B+" : numAvg >= 50 ? "B" : numAvg >= 40 ? "C" : "F");
+    computedGrade = currentResult.grade || gradeFor(gradingRules, numAvg);
   }
 
   useEffect(() => {
@@ -527,23 +531,10 @@ function FormClassResultsInner() {
                   {subjects.map((subj: any, i: number) => {
                     const subjName = subj.subjectName || subj.subject?.name || subj.subject || t("fee.unknown");
                     const tScore = Number(subj.totalScore || subj.total || 0);
-                    let sGrade = subj.grade;
-                    if (!sGrade) {
-                      if (tScore >= 70) sGrade = "A";
-                      else if (tScore >= 60) sGrade = "B";
-                      else if (tScore >= 50) sGrade = "C";
-                      else if (tScore >= 45) sGrade = "D";
-                      else if (tScore >= 40) sGrade = "E";
-                      else sGrade = "F";
-                    }
+                    const sGrade = subj.grade || gradeFor(gradingRules, tScore);
                     let remark = subj.remark;
                     if (!remark || remark === "N/A" || remark === "-") {
-                      if (sGrade.includes("A")) remark = t("rc.excellent");
-                      else if (sGrade.includes("B")) remark = t("rc.very_good");
-                      else if (sGrade.includes("C")) remark = t("rc.good");
-                      else if (sGrade.includes("D")) remark = t("rc.fair");
-                      else if (sGrade.includes("E")) remark = t("rc.poor");
-                      else remark = t("rc.fail");
+                      remark = subj.gradeRemark || remarkFor(gradingRules, tScore) || "-";
                     }
                     
                     return (
@@ -572,17 +563,7 @@ function FormClassResultsInner() {
             </div>
 
             {/* Grading Key */}
-            <div className="mt-4 pb-4">
-              <h4 className="text-xs font-bold text-[#053d26] mb-2">{t("rc.key")}</h4>
-              <div className="flex flex-wrap gap-x-8 gap-y-2 text-[11px] text-gray-600 font-medium">
-                <div><span className="font-bold text-[#053d26]">A</span> 70-100 ({t("rc.excellent")})</div>
-                <div><span className="font-bold text-[#053d26]">B</span> 60-69 ({t("rc.very_good")})</div>
-                <div><span className="font-bold text-[#053d26]">C</span> 50-59 ({t("rc.good")})</div>
-                <div><span className="font-bold text-[#053d26]">D</span> 45-49 ({t("rc.fair")})</div>
-                <div><span className="font-bold text-[#053d26]">E</span> 40-44 ({t("rc.poor")})</div>
-                <div><span className="font-bold text-[#053d26]">F</span> 0-39 ({t("rc.fail")})</div>
-              </div>
-            </div>
+            <GradingKey rules={gradingRules} />
           </div>
 
           {/* --- PAGE 2 --- */}

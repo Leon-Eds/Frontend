@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback, Suspense } from "react";
+import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { Search, Save, Send, AlertCircle, ArrowLeft, ArrowRight, BookOpen, Clock, FileText, CheckCircle2, Loader2, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { scoreApi, classApi, subjectApi, sessionApi, dashboardApi, teacherPortalApi } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useGradingRules, gradeFor } from "@/lib/grading";
 
 interface StudentScore {
   id: string;
@@ -84,6 +85,10 @@ function ResultEntryContent() {
   const [classStatus, setClassStatus] = useState<string>("Pending");
   const [adminComment, setAdminComment] = useState("");
   const gradingConfig = { ca1: 20, ca2: 20, exam: 60 };
+  // Grade with the selected class's scale; a ref so loading the scale doesn't refetch the sheet
+  const gradingRules = useGradingRules(selectedClass);
+  const gradingRulesRef = useRef(gradingRules);
+  gradingRulesRef.current = gradingRules;
 
   // Fetch teacher assignments and current term on mount
   useEffect(() => {
@@ -300,15 +305,7 @@ function ResultEntryContent() {
         const examNum = exam === "" ? 0 : Number(exam);
         const isMissing = exam === "" || exam === null || exam === undefined;
         const total = ca1Num + ca2Num + examNum;
-        let grade = "N/A";
-        const t = total as number;
-        const maxTotal = gradingConfig.ca1 + gradingConfig.ca2 + gradingConfig.exam;
-        const percentage = maxTotal > 0 ? (t / maxTotal) * 100 : 0;
-        if (percentage >= 75) grade = "A";
-        else if (percentage >= 60) grade = "B";
-        else if (percentage >= 50) grade = "C";
-        else if (percentage >= 40) grade = "D";
-        else grade = "F";
+        const grade = gradeFor(gradingRulesRef.current, total);
         return {
           id: s.studentId || s.id || String(idx),
           name: s.studentName || s.student?.fullName || s.fullName || "Unknown",
@@ -367,15 +364,7 @@ function ResultEntryContent() {
       
       const total = ca1 + ca2 + exam;
       updated.total = total;
-      
-      const maxTotal = gradingConfig.ca1 + gradingConfig.ca2 + gradingConfig.exam;
-      const percentage = maxTotal > 0 ? (total / maxTotal) * 100 : 0;
-      
-      if (percentage >= 75) updated.grade = "A";
-      else if (percentage >= 60) updated.grade = "B";
-      else if (percentage >= 50) updated.grade = "C";
-      else if (percentage >= 40) updated.grade = "D";
-      else updated.grade = "F";
+      updated.grade = gradeFor(gradingRulesRef.current, total);
 
       return updated;
       });

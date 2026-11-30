@@ -6,6 +6,7 @@ import { Share2, Download, Award, Calendar, CheckCircle2, TrendingUp, BarChart2,
 import Image from "next/image";
 import { reportCardApi, sessionApi, studentApi } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
+import { DEFAULT_GRADING_RULES, gradeFor, isTopBand } from "@/lib/grading";
 
 interface SubjectScore {
   name: string;
@@ -98,11 +99,13 @@ export default function StudentDetailedReport() {
         const subjectScores: SubjectScore[] = [];
         if (reportData && Array.isArray(reportData.scores || reportData.subjects || reportData.results)) {
           const items = reportData.scores || reportData.subjects || reportData.results || [];
+          // The report card carries the grading key for the student's class
+          const rules = Array.isArray(reportData.gradingKey) && reportData.gradingKey.length > 0 ? reportData.gradingKey : DEFAULT_GRADING_RULES;
           items.forEach((item: any) => {
             const ca = Number(item.ca || item.firstCA || 0) + Number(item.secondCA || 0);
             const exam = Number(item.exam || 0);
             const total = Number(item.total || ca + exam);
-            const grade = item.grade || (total >= 75 ? "A+" : total >= 70 ? "A" : total >= 60 ? "B+" : total >= 50 ? "B" : total >= 40 ? "C" : "F");
+            const grade = item.grade || gradeFor(rules, total);
             subjectScores.push({
               name: item.subjectName || item.name || "—",
               ca: ca || Number(item.ca || 0),
@@ -110,7 +113,7 @@ export default function StudentDetailedReport() {
               total,
               grade,
               remark: item.remark || item.teacherRemark || "",
-              isExcellent: total >= 75,
+              isExcellent: isTopBand(rules, total),
             });
           });
         }

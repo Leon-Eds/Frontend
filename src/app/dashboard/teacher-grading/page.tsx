@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import toast from 'react-hot-toast';
 import { Search, Save, Send, AlertCircle, ArrowLeft, ArrowRight, BookOpen, Clock, FileText, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { scoreApi, classApi, subjectApi, sessionApi, teacherPortalApi } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useGradingRules, gradeFor } from "@/lib/grading";
 
 interface StudentScore {
   id: string;
@@ -29,6 +30,10 @@ export default function ScoreEntryLedger() {
   const [error, setError] = useState("");
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
+  // Grade with the selected class's scale; a ref so loading the scale doesn't refetch the sheet
+  const gradingRules = useGradingRules(selectedClass);
+  const gradingRulesRef = useRef(gradingRules);
+  gradingRulesRef.current = gradingRules;
   const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
   const [subjects, setSubjects] = useState<{ id: string; name: string }[]>([]);
   const [currentTermId, setCurrentTermId] = useState("");
@@ -132,15 +137,7 @@ export default function ScoreEntryLedger() {
         const examNum = exam === "" ? 0 : Number(exam);
         const isMissing = exam === "" || exam === null || exam === undefined;
         const total = isMissing ? "" : ca1Num + ca2Num + examNum;
-        let grade = "N/A";
-        if (!isMissing) {
-          const t = total as number;
-          if (t >= 75) grade = "A";
-          else if (t >= 60) grade = "B";
-          else if (t >= 50) grade = "C";
-          else if (t >= 40) grade = "D";
-          else grade = "F";
-        }
+        const grade = isMissing ? "N/A" : gradeFor(gradingRulesRef.current, total as number);
         return {
           id: s.studentId || s.id || String(idx),
           name: s.studentName || s.fullName || "Unknown",
@@ -189,12 +186,7 @@ export default function ScoreEntryLedger() {
       } else {
         const total = ca1 + ca2 + exam;
         updated.total = total;
-        
-        if (total >= 75) updated.grade = "A";
-        else if (total >= 60) updated.grade = "B";
-        else if (total >= 50) updated.grade = "C";
-        else if (total >= 40) updated.grade = "D";
-        else updated.grade = "F";
+        updated.grade = gradeFor(gradingRulesRef.current, total);
       }
 
       return updated;

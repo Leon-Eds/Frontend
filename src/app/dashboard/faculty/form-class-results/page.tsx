@@ -7,6 +7,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { show, subjectPosition, formatAverage, ordinal } from "@/lib/result-display";
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
+import { useGradingRules, gradeFor, remarkFor } from "@/lib/grading";
+import GradingKey from "@/components/shared/GradingKey";
 
 function FormClassResultsInner() {
   const router = useRouter();
@@ -48,6 +50,8 @@ function FormClassResultsInner() {
   const [isTogglingLock, setIsTogglingLock] = useState(false);
 
   const currentResult = results[currentIndex];
+  const classGradingRules = useGradingRules(formClass?.classId || urlClassId);
+  const gradingRules = currentResult?.gradingKey?.length ? currentResult.gradingKey : classGradingRules;
   let sId = currentResult?.studentId || currentResult?.student?.id || currentResult?.id || currentIndex.toString();
   let subjects = currentResult?.subjects || currentResult?.subjectScores || [];
 
@@ -90,7 +94,7 @@ function FormClassResultsInner() {
     
     avg = currentResult.averageScore || currentResult.average || (computedAvg > 0 ? computedAvg : currentResult.totalScore) || 0;
     const numAvg = Number(avg) || 0;
-    computedGrade = currentResult.grade || (numAvg >= 75 ? "A+" : numAvg >= 70 ? "A" : numAvg >= 60 ? "B+" : numAvg >= 50 ? "B" : numAvg >= 40 ? "C" : "F");
+    computedGrade = currentResult.grade || gradeFor(gradingRules, numAvg);
   }
 
   useEffect(() => {
@@ -755,14 +759,8 @@ function FormClassResultsInner() {
                   {subjects.map((subj: any, i: number) => {
                     const subjName = subj.subjectName || subj.subject?.name || subj.subject || "Unknown";
                     const tScore = Number(subj.totalScore || subj.total || 0);
-                    const sGrade = subj.grade || (tScore >= 75 ? "A+" : tScore >= 70 ? "A" : tScore >= 60 ? "B+" : tScore >= 50 ? "B" : tScore >= 40 ? "C" : "F");
-                    
-                    const remarkText = (sGrade === "A" || sGrade === "A+") ? t("rc.excellent") :
-                                       (sGrade === "B" || sGrade === "B+") ? t("rc.very_good") :
-                                       (sGrade === "C") ? t("rc.good") :
-                                       (sGrade === "D") ? t("rc.fair") :
-                                       (sGrade === "E") ? t("rc.poor") :
-                                       (sGrade === "F") ? t("rc.fail") : "-";
+                    const sGrade = subj.grade || gradeFor(gradingRules, tScore);
+                    const remarkText = subj.gradeRemark || remarkFor(gradingRules, tScore) || "-";
                                        
                     return (
                       <tr key={i} className={i % 2 === 0 ? "bg-[#f8fafc]" : "bg-white"}>
@@ -790,17 +788,7 @@ function FormClassResultsInner() {
             </div>
 
             {/* Grading Key */}
-            <div className="mt-4 pb-4">
-              <h4 className="text-xs font-bold text-[#053d26] mb-2">{t("rc.key")}</h4>
-              <div className="flex flex-wrap gap-x-8 gap-y-2 text-[11px] text-gray-600 font-medium">
-                <div><span className="font-bold text-[#053d26]">A</span> 70-100 ({t("rc.excellent")})</div>
-                <div><span className="font-bold text-[#053d26]">B</span> 60-69 ({t("rc.very_good")})</div>
-                <div><span className="font-bold text-[#053d26]">C</span> 50-59 ({t("rc.good")})</div>
-                <div><span className="font-bold text-[#053d26]">D</span> 45-49 ({t("rc.fair")})</div>
-                <div><span className="font-bold text-[#053d26]">E</span> 40-44 ({t("rc.poor")})</div>
-                <div><span className="font-bold text-[#053d26]">F</span> 0-39 ({t("rc.fail")})</div>
-              </div>
-            </div>
+            <GradingKey rules={gradingRules} />
           </div>
 
           {/* --- PAGE 2 --- */}

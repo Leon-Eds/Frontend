@@ -296,7 +296,8 @@ export type Gender = 'Male' | 'Female' | 'Other';
 export type StudentStatus = 'Active' | 'Graduated' | 'Archived' | 'Suspended' | 'Left';
 export type SubscriptionPlan = 'Free' | 'Plus' | 'Premium';
 export type TermNumber = 'First' | 'Second' | 'Third';
-export type GradeLetter = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+// Schools set their own grade labels (A, A1, B+, ...), so a grade is any short string
+export type GradeLetter = string;
 
 // Auth
 export interface LoginRequest {
@@ -624,9 +625,14 @@ export interface GradingRule {
   minScore: number;
   maxScore: number;
   remark?: string;
+  classId?: string | null;
+  /** Where the rules came from: the class's own scale, the school-wide one, or the built-in defaults */
+  source?: 'class' | 'school' | 'default';
 }
 
 export interface SetGradingRulesRequest {
+  /** Omit for the school-wide scale; a class id sets that class's own scale */
+  classId?: string | null;
   rules: GradingRule[];
 }
 
@@ -1802,11 +1808,30 @@ export const gradingApi = {
     return handleResponse(res);
   },
 
-  getRules: async (): Promise<GradingRule[]> => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/grading/rules`, {
+  // With a classId: the scale that applies to that class (its own, else the school-wide one)
+  getRules: async (classId?: string): Promise<GradingRule[]> => {
+    const query = classId ? `?classId=${encodeURIComponent(classId)}` : '';
+    const res = await fetchWithTimeout(`${API_BASE_URL}/grading/rules${query}`, {
       headers: getAuthHeaders(),
     });
     return handleResponse<GradingRule[]>(res);
+  },
+
+  // Classes that have their own scale instead of the school-wide one
+  getClassOverrides: async (): Promise<{ classId: string; ruleCount: number }[]> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/grading/rules/classes`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<{ classId: string; ruleCount: number }[]>(res);
+  },
+
+  // Put a class back on the school-wide scale
+  clearClassRules: async (classId: string) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/grading/rules/classes/${encodeURIComponent(classId)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
   },
 };
 
