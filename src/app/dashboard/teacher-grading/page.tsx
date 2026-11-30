@@ -4,22 +4,21 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import toast from 'react-hot-toast';
 import { Search, Save, Send, AlertCircle, ArrowLeft, ArrowRight, BookOpen, Clock, FileText, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { scoreApi, classApi, subjectApi, sessionApi, teacherPortalApi } from "@/lib/api";
+import { scoreApi, classApi, subjectApi, sessionApi, teacherPortalApi, AssessmentPart } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useGradingRules, gradeFor } from "@/lib/grading";
+import { DEFAULT_ASSESSMENT_PARTS, Marks, partsOf, marksFromScore, totalOf, isIncomplete, clampMark, toComponentScores } from "@/lib/assessment";
 
 interface StudentScore {
   id: string;
   name: string;
   avatarUrl?: string;
   admNo: string;
-  ca1: number | string;
-  ca2: number | string;
-  exam: number | string;
+  marks: Marks;
   total: number | string;
   grade: string;
   pos: string;
-  isMissingExam?: boolean;
+  isIncomplete?: boolean;
 }
 
 export default function ScoreEntryLedger() {
@@ -30,6 +29,8 @@ export default function ScoreEntryLedger() {
   const [error, setError] = useState("");
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
+  // The parts this class's marks are entered in this term (from the score sheet)
+  const [parts, setParts] = useState<AssessmentPart[]>(DEFAULT_ASSESSMENT_PARTS);
   // Grade with the selected class's scale; a ref so loading the scale doesn't refetch the sheet
   const gradingRules = useGradingRules(selectedClass);
   const gradingRulesRef = useRef(gradingRules);
@@ -87,8 +88,10 @@ export default function ScoreEntryLedger() {
     setIsLoading(true);
     setError("");
     try {
-      const data = await scoreApi.getScoresheet(selectedClass, selectedSubject, currentTermId);
-      let scores = Array.isArray(data) ? data : [];
+      const data: any = await scoreApi.getScoresheet(selectedClass, selectedSubject, currentTermId);
+      const sheetParts = partsOf(Array.isArray(data) ? null : data);
+      setParts(sheetParts);
+      let scores: any[] = Array.isArray(data) ? data : data?.scores || [];
       
       // Always fetch class students to ensure newly added students are included
       let classStudentsRes: any = null;
@@ -123,32 +126,22 @@ export default function ScoreEntryLedger() {
           studentId: studentId,
           studentName: s.fullName || s.name || s.studentName,
           admissionNumber: s.admissionNumber || s.admissionNo || "",
-          ca1: "",
-          ca2: "",
-          exam: "",
         };
       });
       const mapped: StudentScore[] = scores.map((s: any, idx: number) => {
-        const ca1 = s.firstCA ?? s.ca1 ?? "";
-        const ca2 = s.secondCA ?? s.ca2 ?? "";
-        const exam = s.exam ?? "";
-        const ca1Num = ca1 === "" ? 0 : Number(ca1);
-        const ca2Num = ca2 === "" ? 0 : Number(ca2);
-        const examNum = exam === "" ? 0 : Number(exam);
-        const isMissing = exam === "" || exam === null || exam === undefined;
-        const total = isMissing ? "" : ca1Num + ca2Num + examNum;
-        const grade = isMissing ? "N/A" : gradeFor(gradingRulesRef.current, total as number);
+        const marks = marksFromScore(s, sheetParts);
+        const missing = isIncomplete(marks);
+        const total = missing ? "" : totalOf(marks);
+        const grade = missing ? "N/A" : gradeFor(gradingRulesRef.current, total as number);
         return {
           id: s.studentId || s.id || String(idx),
           name: s.studentName || s.fullName || "Unknown",
           admNo: s.admissionNumber || s.admNo || "",
-          ca1,
-          ca2,
-          exam: exam ?? "",
+          marks,
           total,
           grade: s.grade || grade,
           pos: s.position || "--",
-          isMissingExam: isMissing,
+          isIncomplete: missing,
         };
       });
       setStudents(mapped);
@@ -166,25 +159,20 @@ export default function ScoreEntryLedger() {
     fetchScoresheet();
   }, [fetchScoresheet]);
 
-  const handleScoreChange = (id: string, field: "ca1" | "ca2" | "exam", value: string) => {
+  const handleScoreChange = (id: string, part: AssessmentPart, value: string) => {
     setStudents(prev => prev.map(s => {
       if (s.id !== id) return s;
 
-      const numVal = value === "" ? "" : Number(value);
-      const updated = { ...s, [field]: numVal };
+      const updated = { ...s, marks: { ...s.marks, [part.key]: clampMark(value, part) } };
 
-      // Recalculate total, grade, isMissingExam
-      const ca1 = updated.ca1 === "" ? 0 : Number(updated.ca1);
-      const ca2 = updated.ca2 === "" ? 0 : Number(updated.ca2);
-      const exam = updated.exam === "" ? 0 : Number(updated.exam);
+      // Recalculate total, grade and completeness
+      updated.isIncomplete = isIncomplete(updated.marks);
 
-      updated.isMissingExam = updated.exam === "";
-
-      if (updated.exam === "") {
+      if (updated.isIncomplete) {
         updated.total = "";
         updated.grade = "N/A";
       } else {
-        const total = ca1 + ca2 + exam;
+        const total = totalOf(updated.marks);
         updated.total = total;
         updated.grade = gradeFor(gradingRulesRef.current, total);
       }
@@ -217,9 +205,7 @@ export default function ScoreEntryLedger() {
         academicSessionId: currentSessionId,
         scores: students.map(s => ({
           studentId: s.id,
-          firstCA: s.ca1 === "" ? 0 : Number(s.ca1),
-          secondCA: s.ca2 === "" ? 0 : Number(s.ca2),
-          exam: s.exam === "" ? 0 : Number(s.exam),
+          componentScores: toComponentScores(s.marks),
           remark: s.grade
         }))
       };
@@ -322,7 +308,7 @@ export default function ScoreEntryLedger() {
             </div>
             <div className="bg-gray-100 rounded-3xl p-6 shadow-sm border border-gray-200/50">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">{t("tg.missing_exams")}</p>
-              <p className="text-4xl font-black mt-2 text-[#b05e1c]">{students.filter(s => s.isMissingExam).length}</p>
+              <p className="text-4xl font-black mt-2 text-[#b05e1c]">{students.filter(s => s.isIncomplete).length}</p>
             </div>
             <div className="bg-gray-100 rounded-3xl p-6 shadow-sm border border-gray-200/50">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">{t("tg.class_avg")}</p>
@@ -366,9 +352,9 @@ export default function ScoreEntryLedger() {
                     <th className="py-4 pl-6 pr-2 w-10">#</th>
                     <th className="py-4 px-4">{t("stu.student")}</th>
                     <th className="py-4 px-4 w-20">{t("re.adm")}</th>
-                    <th className="py-4 px-4 text-center w-20">{t("re.ca1")}</th>
-                    <th className="py-4 px-4 text-center w-20">{t("re.ca2")}</th>
-                    <th className="py-4 px-4 text-center w-20">{t("re.exam")}</th>
+                    {parts.map((p) => (
+                      <th key={p.key} className="py-4 px-4 text-center w-20">{p.name} ({p.maxScore})</th>
+                    ))}
                     <th className="py-4 px-4 text-center w-20">{t("re.total")}</th>
                     <th className="py-4 px-4 text-center w-16">{t("re.grade")}</th>
                     <th className="py-4 px-4 text-center w-16">{t("re.pos")}</th>
@@ -388,44 +374,27 @@ export default function ScoreEntryLedger() {
                         </div>
                       </td>
                       <td className="py-4 px-4 text-xs font-semibold text-gray-500">{s.admNo}</td>
-                      <td className="py-4 px-4 text-center">
-                        <input
-                          type="number"
-                          min="0"
-                          max="20"
-                          value={s.ca1}
-                          onChange={(e) => handleScoreChange(s.id, "ca1", e.target.value)}
-                          className="w-14 text-center py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#053d26] focus:border-transparent"
-                        />
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <input
-                          type="number"
-                          min="0"
-                          max="20"
-                          value={s.ca2}
-                          onChange={(e) => handleScoreChange(s.id, "ca2", e.target.value)}
-                          className="w-14 text-center py-1.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#053d26] focus:border-transparent"
-                        />
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <input
-                          type="number"
-                          min="0"
-                          max="60"
-                          value={s.exam}
-                          onChange={(e) => handleScoreChange(s.id, "exam", e.target.value)}
-                          className={`w-14 text-center py-1.5 rounded-lg border text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#053d26] focus:border-transparent ${s.isMissingExam ? "border-red-300 bg-red-50 text-red-600" : "border-gray-200 text-gray-700"}`}
-                        />
-                      </td>
+                      {parts.map((p) => (
+                        <td key={p.key} className="py-4 px-4 text-center">
+                          <input
+                            type="number"
+                            min="0"
+                            max={p.maxScore}
+                            aria-label={`${p.name} (${p.maxScore})`}
+                            value={s.marks[p.key] ?? ""}
+                            onChange={(e) => handleScoreChange(s.id, p, e.target.value)}
+                            className={`w-14 text-center py-1.5 rounded-lg border text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#053d26] focus:border-transparent ${s.marks[p.key] === "" ? "border-red-300 bg-red-50 text-red-600" : "border-gray-200 text-gray-700"}`}
+                          />
+                        </td>
+                      ))}
                       <td className="py-4 px-4 text-center font-extrabold text-gray-900 text-sm">{s.total || "--"}</td>
                       <td className="py-4 px-4 text-center">
                         <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-black ${
-                          s.grade === "A" ? "bg-green-100 text-[#053d26]" :
-                          s.grade === "B" ? "bg-blue-100 text-blue-700" :
-                          s.grade === "C" ? "bg-gray-100 text-gray-600" :
-                          s.grade === "D" ? "bg-orange-100 text-orange-700" :
-                          s.grade === "F" ? "bg-red-100 text-red-700" :
+                          s.grade.charAt(0) === "A" ? "bg-green-100 text-[#053d26]" :
+                          s.grade.charAt(0) === "B" ? "bg-blue-100 text-blue-700" :
+                          s.grade.charAt(0) === "C" ? "bg-gray-100 text-gray-600" :
+                          s.grade.charAt(0) === "D" ? "bg-orange-100 text-orange-700" :
+                          s.grade.charAt(0) === "F" ? "bg-red-100 text-red-700" :
                           "bg-gray-100 text-gray-400"
                         }`}>
                           {s.grade}
@@ -433,7 +402,7 @@ export default function ScoreEntryLedger() {
                       </td>
                       <td className="py-4 px-4 text-center text-xs font-bold text-gray-500">{s.pos}</td>
                       <td className="py-4 pr-6 pl-4">
-                        {s.isMissingExam ? (
+                        {s.isIncomplete ? (
                           <span className="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-1 rounded-full uppercase">{t("re.missing")}</span>
                         ) : (
                           <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full uppercase">{t("re.complete")}</span>
@@ -442,7 +411,7 @@ export default function ScoreEntryLedger() {
                     </tr>
                   )) : (
                     <tr>
-                      <td colSpan={10} className="py-16 text-center text-gray-400 font-semibold text-sm">
+                      <td colSpan={7 + parts.length} className="py-16 text-center text-gray-400 font-semibold text-sm">
                         {searchTerm ? t("re.no_match") : t("re.no_data")}
                       </td>
                     </tr>

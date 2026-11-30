@@ -4,22 +4,21 @@ import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { Search, Save, Send, AlertCircle, ArrowLeft, ArrowRight, BookOpen, Clock, FileText, CheckCircle2, Loader2, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { scoreApi, classApi, subjectApi, sessionApi, dashboardApi, teacherPortalApi } from "@/lib/api";
+import { scoreApi, classApi, subjectApi, sessionApi, dashboardApi, teacherPortalApi, AssessmentPart } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useGradingRules, gradeFor } from "@/lib/grading";
+import { DEFAULT_ASSESSMENT_PARTS, Marks, partsOf, marksFromScore, totalOf, isBlank, isIncomplete, clampMark, toComponentScores } from "@/lib/assessment";
 
 interface StudentScore {
   id: string;
   name: string;
   avatarUrl?: string;
   admNo: string;
-  ca1: number | string;
-  ca2: number | string;
-  exam: number | string;
+  marks: Marks;
   total: number | string;
   grade: string;
   pos: string;
-  isMissingExam?: boolean;
+  isIncomplete?: boolean;
 }
 
 function calculatePositions(students: StudentScore[]): StudentScore[] {
@@ -48,7 +47,7 @@ function calculatePositions(students: StudentScore[]): StudentScore[] {
     else if (lastDigit === 2 && lastTwo !== 12) suffix = "nd";
     else if (lastDigit === 3 && lastTwo !== 13) suffix = "rd";
 
-    if (s.ca1 === "" && s.ca2 === "" && s.exam === "") {
+    if (isBlank(s.marks)) {
       rankMap.set(s.id, "--");
     } else {
       rankMap.set(s.id, `${currentRank}${suffix}`);
@@ -84,7 +83,8 @@ function ResultEntryContent() {
   const [isEditingLocked, setIsEditingLocked] = useState(false);
   const [classStatus, setClassStatus] = useState<string>("Pending");
   const [adminComment, setAdminComment] = useState("");
-  const gradingConfig = { ca1: 20, ca2: 20, exam: 60 };
+  // The parts this class's marks are entered in this term (from the score sheet)
+  const [parts, setParts] = useState<AssessmentPart[]>(DEFAULT_ASSESSMENT_PARTS);
   // Grade with the selected class's scale; a ref so loading the scale doesn't refetch the sheet
   const gradingRules = useGradingRules(selectedClass);
   const gradingRulesRef = useRef(gradingRules);
@@ -241,6 +241,9 @@ function ResultEntryContent() {
         setClassStatus("Pending");
       }
 
+      const sheetParts = partsOf(Array.isArray(data) ? null : data);
+      setParts(sheetParts);
+
       let scores: any[] = [];
       if (Array.isArray(data)) {
         scores = data;
@@ -290,33 +293,22 @@ function ResultEntryContent() {
           studentId: studentId,
           studentName: s.fullName || s.name || s.studentName,
           admissionNumber: s.admissionNumber || s.admissionNo || "",
-          ca1: "",
-          ca2: "",
-          exam: "",
         };
       });
 
       const mapped: StudentScore[] = scores.map((s: any, idx: number) => {
-        const ca1 = s.firstCA ?? s.ca1 ?? "";
-        const ca2 = s.secondCA ?? s.ca2 ?? "";
-        const exam = s.exam ?? "";
-        const ca1Num = ca1 === "" ? 0 : Number(ca1);
-        const ca2Num = ca2 === "" ? 0 : Number(ca2);
-        const examNum = exam === "" ? 0 : Number(exam);
-        const isMissing = exam === "" || exam === null || exam === undefined;
-        const total = ca1Num + ca2Num + examNum;
+        const marks = marksFromScore(s, sheetParts);
+        const total = totalOf(marks);
         const grade = gradeFor(gradingRulesRef.current, total);
         return {
           id: s.studentId || s.id || String(idx),
           name: s.studentName || s.student?.fullName || s.fullName || "Unknown",
           admNo: s.admissionNumber || s.student?.admissionNumber || s.admNo || "",
-          ca1,
-          ca2,
-          exam: exam ?? "",
+          marks,
           total,
           grade: s.grade || grade,
           pos: s.position || "--",
-          isMissingExam: isMissing,
+          isIncomplete: isIncomplete(marks),
         };
       });
       setStudents(calculatePositions(mapped));
@@ -334,7 +326,7 @@ function ResultEntryContent() {
     fetchScoresheet();
   }, [fetchScoresheet]);
 
-  const handleScoreChange = (id: string, field: "ca1" | "ca2" | "exam", value: string) => {
+  const handleScoreChange = (id: string, part: AssessmentPart, value: string) => {
     if (isEditingLocked) return;
     setSaveStatus("re.unsaved");
     setIsSaving(true);
@@ -343,26 +335,10 @@ function ResultEntryContent() {
       const mapped = prev.map(s => {
       if (s.id !== id) return s;
 
-      let numVal: number | "" = value === "" ? "" : Number(value);
-      if (numVal !== "") {
-        if (field === "ca1" || field === "ca2") {
-          if (numVal > 20) numVal = 20;
-          if (numVal < 0) numVal = 0;
-        } else if (field === "exam") {
-          if (numVal > 60) numVal = 60;
-          if (numVal < 0) numVal = 0;
-        }
-      }
+      const updated = { ...s, marks: { ...s.marks, [part.key]: clampMark(value, part) } };
+      updated.isIncomplete = isIncomplete(updated.marks);
 
-      const updated = { ...s, [field]: numVal };
-
-      const ca1 = updated.ca1 === "" ? 0 : Number(updated.ca1);
-      const ca2 = updated.ca2 === "" ? 0 : Number(updated.ca2);
-      const exam = updated.exam === "" ? 0 : Number(updated.exam);
-
-      updated.isMissingExam = updated.exam === "";
-      
-      const total = ca1 + ca2 + exam;
+      const total = totalOf(updated.marks);
       updated.total = total;
       updated.grade = gradeFor(gradingRulesRef.current, total);
 
@@ -399,9 +375,7 @@ function ResultEntryContent() {
         academicSessionId: currentSessionId,
         scores: students.map(s => ({
           studentId: s.id,
-          firstCA: s.ca1 === "" ? null : Number(s.ca1),
-          secondCA: s.ca2 === "" ? null : Number(s.ca2),
-          exam: s.exam === "" ? null : Number(s.exam),
+          componentScores: toComponentScores(s.marks),
           remark: s.grade === "N/A" || s.grade === "--" ? undefined : s.grade
         }))
       };
@@ -436,9 +410,7 @@ function ResultEntryContent() {
         academicSessionId: currentSessionId,
         scores: students.map(s => ({
           studentId: s.id,
-          firstCA: s.ca1 === "" ? null : Number(s.ca1),
-          secondCA: s.ca2 === "" ? null : Number(s.ca2),
-          exam: s.exam === "" ? null : Number(s.exam),
+          componentScores: toComponentScores(s.marks),
           remark: s.grade === "N/A" || s.grade === "--" ? undefined : s.grade
         }))
       };
@@ -605,9 +577,9 @@ function ResultEntryContent() {
                     <th className="py-4 pl-6 pr-2 w-10">#</th>
                     <th className="py-4 px-4">{t("stu.student")}</th>
                     <th className="py-4 px-4 w-20">{t("re.adm")}</th>
-                    <th className="py-4 px-4 text-center w-20">{t("re.ca1")}</th>
-                    <th className="py-4 px-4 text-center w-20">{t("re.ca2")}</th>
-                    <th className="py-4 px-4 text-center w-20">{t("re.exam")}</th>
+                    {parts.map((p) => (
+                      <th key={p.key} className="py-4 px-4 text-center w-20">{p.name} ({p.maxScore})</th>
+                    ))}
                     <th className="py-4 px-4 text-center w-20">{t("re.total")}</th>
                     <th className="py-4 px-4 text-center w-16">{t("re.grade")}</th>
                     <th className="py-4 px-4 text-center w-16">{t("re.pos")}</th>
@@ -627,33 +599,24 @@ function ResultEntryContent() {
                         </div>
                       </td>
                       <td className="py-4 px-4 text-xs font-semibold text-gray-500">{s.admNo}</td>
-                      <td className="py-4 px-4 text-center">
-                        <input type="number" min="0" max={20} value={s.ca1} 
-                          disabled={isEditingLocked}
-                          onChange={(e) => handleScoreChange(s.id, "ca1", e.target.value)} 
-                          className="w-16 h-10 text-center rounded-xl border border-gray-200 text-sm font-bold text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#053d26] disabled:bg-gray-100" />
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <input type="number" min="0" max={20} value={s.ca2} 
-                          disabled={isEditingLocked}
-                          onChange={(e) => handleScoreChange(s.id, "ca2", e.target.value)} 
-                          className="w-16 h-10 text-center rounded-xl border border-gray-200 text-sm font-bold text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#053d26] disabled:bg-gray-100" />
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <input type="number" min="0" max={60} value={s.exam} 
-                          disabled={isEditingLocked}
-                          onChange={(e) => handleScoreChange(s.id, "exam", e.target.value)} 
-                          className={`w-16 h-10 text-center rounded-xl border text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#053d26] disabled:bg-gray-100 ${s.isMissingExam ? "border-red-300 bg-red-50 text-red-600" : "border-gray-200 text-gray-700"}`}
-                        />
-                      </td>
+                      {parts.map((p) => (
+                        <td key={p.key} className="py-4 px-4 text-center">
+                          <input type="number" min="0" max={p.maxScore} value={s.marks[p.key] ?? ""}
+                            aria-label={`${p.name} (${p.maxScore})`}
+                            disabled={isEditingLocked}
+                            onChange={(e) => handleScoreChange(s.id, p, e.target.value)}
+                            className={`w-16 h-10 text-center rounded-xl border text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#053d26] disabled:bg-gray-100 ${s.marks[p.key] === "" ? "border-red-300 bg-red-50 text-red-600" : "border-gray-200 text-gray-700"}`}
+                          />
+                        </td>
+                      ))}
                       <td className="py-4 px-4 text-center font-extrabold text-gray-900 text-sm">{s.total || "--"}</td>
                       <td className="py-4 px-4 text-center">
                         <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-black ${
-                          s.grade === "A" ? "bg-green-100 text-[#053d26]" :
-                          s.grade === "B" ? "bg-blue-100 text-blue-700" :
-                          s.grade === "C" ? "bg-gray-100 text-gray-600" :
-                          s.grade === "D" ? "bg-orange-100 text-orange-700" :
-                          s.grade === "F" ? "bg-red-100 text-red-700" :
+                          s.grade.charAt(0) === "A" ? "bg-green-100 text-[#053d26]" :
+                          s.grade.charAt(0) === "B" ? "bg-blue-100 text-blue-700" :
+                          s.grade.charAt(0) === "C" ? "bg-gray-100 text-gray-600" :
+                          s.grade.charAt(0) === "D" ? "bg-orange-100 text-orange-700" :
+                          s.grade.charAt(0) === "F" ? "bg-red-100 text-red-700" :
                           "bg-gray-100 text-gray-400"
                         }`}>
                           {s.grade}
@@ -661,7 +624,7 @@ function ResultEntryContent() {
                       </td>
                       <td className="py-4 px-4 text-center text-xs font-bold text-gray-500">{s.pos}</td>
                       <td className="py-4 pr-6 pl-4">
-                        {s.isMissingExam ? (
+                        {s.isIncomplete ? (
                           <span className="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-1 rounded-full uppercase">{t("re.missing")}</span>
                         ) : (
                           <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full uppercase">{t("re.complete")}</span>
@@ -670,7 +633,7 @@ function ResultEntryContent() {
                     </tr>
                   )) : (
                     <tr>
-                      <td colSpan={10} className="py-16 text-center text-gray-400 font-semibold text-sm">
+                      <td colSpan={7 + parts.length} className="py-16 text-center text-gray-400 font-semibold text-sm">
                         {searchTerm ? t("re.no_match") : t("re.no_data")}
                       </td>
                     </tr>

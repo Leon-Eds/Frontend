@@ -10,6 +10,7 @@ import { show, subjectPosition, formatAverage, ordinal } from "@/lib/result-disp
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
 import { useGradingRules, gradeFor, remarkFor } from "@/lib/grading";
 import GradingKey from "@/components/shared/GradingKey";
+import { markOf, partsOfResult } from "@/lib/assessment";
 
 export default function ApprovedResults() {
   const router = useRouter();
@@ -249,6 +250,7 @@ export default function ApprovedResults() {
   const currentResult = results[currentIndex];
   const classGradingRules = useGradingRules(selectedClassId);
   const gradingRules = currentResult?.gradingKey?.length ? currentResult.gradingKey : classGradingRules;
+  const assessmentParts = partsOfResult(currentResult, currentResult?.subjects || currentResult?.grades || []);
   const activeTerm = sessions.flatMap(s => s.terms || []).find((t: any) => (t.id || t._id) === selectedTermId);
   const termName = activeTerm?.termNumber === 1 || activeTerm?.termNumber === "First" ? t("rc.term_first") : activeTerm?.termNumber === 2 || activeTerm?.termNumber === "Second" ? t("rc.term_second") : activeTerm?.termNumber === 3 || activeTerm?.termNumber === "Third" ? t("rc.term_third") : t("rc.term_n", { n: activeTerm?.termNumber || "" });
   const termLabel = activeTerm ? termName : t("aar.selected_term");
@@ -422,9 +424,9 @@ export default function ApprovedResults() {
                     <thead>
                       <tr className="bg-[#053d26] text-white">
                         <th className="py-2.5 px-3 text-left w-[25%] border border-[#053d26] font-bold">{t("rc.subject")}</th>
-                        <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.ca1")}<br/><span className="text-[9px] font-normal">(20)</span></th>
-                        <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.ca2")}<br/><span className="text-[9px] font-normal">(20)</span></th>
-                        <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.exam")}<br/><span className="text-[9px] font-normal">(60)</span></th>
+                        {assessmentParts.map((p) => (
+                          <th key={p.key} className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight uppercase">{p.name}<br/><span className="text-[9px] font-normal">({p.maxScore})</span></th>
+                        ))}
                         <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.total")}<br/><span className="text-[9px] font-normal">(100)</span></th>
                         <th className="py-2.5 px-1 border border-[#053d26] font-bold">{t("rc.grade")}</th>
                         <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.class_avg")}</th>
@@ -449,9 +451,9 @@ export default function ApprovedResults() {
                         return (
                           <tr key={i} className={i % 2 === 0 ? "bg-[#f8fafc]" : "bg-white"}>
                             <td className="py-2 px-3 text-left font-bold text-[#053d26] border border-gray-300">{subjName}</td>
-                            <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(subj.firstCA)}</td>
-                            <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(subj.secondCA)}</td>
-                            <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(subj.examScore, subj.exam)}</td>
+                            {assessmentParts.map((p) => (
+                              <td key={p.key} className="py-2 px-1 border border-gray-300 text-gray-700">{show(markOf(subj, p.key))}</td>
+                            ))}
                             <td className="py-2 px-1 border border-gray-300 font-black text-[#053d26]">{show(subj.totalScore, subj.total)}</td>
                             <td className="py-2 px-1 border border-gray-300 font-bold text-[#053d26]">{sGrade}</td>
                             <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(subj.classAverage, subj.classAvg)}</td>

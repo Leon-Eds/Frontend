@@ -598,7 +598,16 @@ export interface BulkScoreEntry {
   firstCA?: number | null;
   secondCA?: number | null;
   exam?: number | null;
+  /** Marks keyed by assessment part (null = not entered); used instead of firstCA/secondCA/exam */
+  componentScores?: Record<string, number | null>;
   remark?: string;
+}
+
+/** One part of a subject's 100 marks, e.g. { key: "p_1a2b", name: "Project", maxScore: 10 } */
+export interface AssessmentPart {
+  key: string;
+  name: string;
+  maxScore: number;
 }
 
 export interface BulkEnterScoresRequest {
@@ -1635,13 +1644,15 @@ export const scoreApi = {
         classId: data.classId,
         termId: data.termId,
         academicSessionId: data.academicSessionId,
-        scores: data.scores.map(s => ({
-          studentId: s.studentId,
-          firstCA: s.firstCA || 0,
-          secondCA: s.secondCA || 0,
-          exam: s.exam || 0,
-          remark: s.remark || ""
-        }))
+        scores: data.scores.map(s => s.componentScores
+          ? { studentId: s.studentId, componentScores: s.componentScores, remark: s.remark || "" }
+          : {
+            studentId: s.studentId,
+            firstCA: s.firstCA || 0,
+            secondCA: s.secondCA || 0,
+            exam: s.exam || 0,
+            remark: s.remark || ""
+          })
       }),
     });
     const result = await handleResponse(res);
@@ -1829,6 +1840,52 @@ export const gradingApi = {
   clearClassRules: async (classId: string) => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/grading/rules/classes/${encodeURIComponent(classId)}`, {
       method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+};
+
+// Score breakdowns (how a subject's 100 marks are split into parts)
+export const assessmentApi = {
+  // With a classId: the breakdown that class is set up with (its own, else the school-wide one)
+  getConfig: async (classId?: string): Promise<{ parts: AssessmentPart[]; source: 'class' | 'school' | 'default' }> => {
+    const query = classId ? `?classId=${encodeURIComponent(classId)}` : '';
+    const res = await fetchWithTimeout(`${API_BASE_URL}/assessment/components${query}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  // Omit classId for the school-wide breakdown; parts must add up to 100
+  setConfig: async (data: { classId?: string | null; components: { key?: string; name: string; maxScore: number }[] }) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/assessment/components`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(res);
+  },
+
+  getClassOverrides: async (): Promise<{ classId: string; partCount: number }[]> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/assessment/components/classes`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<{ classId: string; partCount: number }[]>(res);
+  },
+
+  // Put a class back on the school-wide breakdown
+  clearClassConfig: async (classId: string) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/assessment/components/classes/${encodeURIComponent(classId)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  // The breakdown scores are entered in for a class and term; frozen once the class has scores that term
+  getLayout: async (classId: string, termId: string): Promise<{ parts: AssessmentPart[]; frozen: boolean }> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/assessment/layout?classId=${encodeURIComponent(classId)}&termId=${encodeURIComponent(termId)}`, {
       headers: getAuthHeaders(),
     });
     return handleResponse(res);

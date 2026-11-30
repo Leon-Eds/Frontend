@@ -7,11 +7,13 @@ import Image from "next/image";
 import { reportCardApi, sessionApi, studentApi } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
 import { DEFAULT_GRADING_RULES, gradeFor, isTopBand } from "@/lib/grading";
+import { DEFAULT_ASSESSMENT_PARTS, markOf, partsOfResult } from "@/lib/assessment";
+import type { AssessmentPart } from "@/lib/api";
 
 interface SubjectScore {
   name: string;
-  ca: number;
-  exam: number;
+  /** Marks in the order of the class's assessment parts (null = not entered) */
+  marks: (number | null)[];
   total: number;
   grade: string;
   remark: string;
@@ -21,6 +23,7 @@ interface SubjectScore {
 export default function StudentDetailedReport() {
   const { t } = useLanguage();
   const [subjects, setSubjects] = useState<SubjectScore[]>([]);
+  const [assessmentParts, setAssessmentParts] = useState<AssessmentPart[]>(DEFAULT_ASSESSMENT_PARTS);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [studentName, setStudentName] = useState("");
@@ -101,15 +104,15 @@ export default function StudentDetailedReport() {
           const items = reportData.scores || reportData.subjects || reportData.results || [];
           // The report card carries the grading key for the student's class
           const rules = Array.isArray(reportData.gradingKey) && reportData.gradingKey.length > 0 ? reportData.gradingKey : DEFAULT_GRADING_RULES;
+          const parts = partsOfResult(reportData, items);
+          setAssessmentParts(parts);
           items.forEach((item: any) => {
-            const ca = Number(item.ca || item.firstCA || 0) + Number(item.secondCA || 0);
-            const exam = Number(item.exam || 0);
-            const total = Number(item.total || ca + exam);
+            const marks = parts.map((p) => markOf(item, p.key));
+            const total = Number(item.total ?? marks.reduce<number>((sum, m) => sum + (m ?? 0), 0));
             const grade = item.grade || gradeFor(rules, total);
             subjectScores.push({
               name: item.subjectName || item.name || "—",
-              ca: ca || Number(item.ca || 0),
-              exam,
+              marks,
               total,
               grade,
               remark: item.remark || item.teacherRemark || "",
@@ -319,8 +322,9 @@ export default function StudentDetailedReport() {
               <thead>
                 <tr className="text-[10px] font-black uppercase tracking-wider text-gray-400 border-b border-gray-100 pb-3">
                   <th className="pb-3 pr-4">{t("fac.subject")}</th>
-                  <th className="pb-3 px-4 text-center">{t("srep.ca")}</th>
-                  <th className="pb-3 px-4 text-center">{t("re.exam")}</th>
+                  {assessmentParts.map((p) => (
+                    <th key={p.key} className="pb-3 px-4 text-center">{p.name} ({p.maxScore})</th>
+                  ))}
                   <th className="pb-3 px-4 text-center">{t("srep.total")}</th>
                   <th className="pb-3 px-4 text-center">{t("re.grade")}</th>
                   <th className="pb-3 pl-4">{t("apr.teacher_remark")}</th>
@@ -337,8 +341,9 @@ export default function StudentDetailedReport() {
                       </div>
                       {sub.name}
                     </td>
-                    <td className="py-4 px-4 text-center text-sm font-semibold text-gray-700">{sub.ca}</td>
-                    <td className="py-4 px-4 text-center text-sm font-semibold text-gray-700">{sub.exam}</td>
+                    {sub.marks.map((m, j) => (
+                      <td key={assessmentParts[j]?.key ?? j} className="py-4 px-4 text-center text-sm font-semibold text-gray-700">{m ?? "-"}</td>
+                    ))}
                     <td className="py-4 px-4 text-center text-sm font-extrabold text-gray-900">{sub.total}</td>
                     <td className="py-4 px-4 text-center">
                       <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-black ${

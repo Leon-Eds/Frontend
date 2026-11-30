@@ -8,12 +8,14 @@ import { show, subjectPosition, formatAverage, ordinal } from "@/lib/result-disp
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
 import { DEFAULT_GRADING_RULES, gradeFor, remarkFor, sortRules } from "@/lib/grading";
 import GradingKey from "@/components/shared/GradingKey";
-import type { GradingRule } from "@/lib/api";
+import { DEFAULT_ASSESSMENT_PARTS, markOf, partsOfResult } from "@/lib/assessment";
+import type { GradingRule, AssessmentPart } from "@/lib/api";
 
 export default function StudentAcademics({ studentInfo }: { studentInfo: any }) {
   const { t, tv, language } = useLanguage();
   const [grades, setGrades] = useState<any[]>([]);
   const [gradingRules, setGradingRules] = useState<GradingRule[]>(DEFAULT_GRADING_RULES);
+  const [assessmentParts, setAssessmentParts] = useState<AssessmentPart[]>(DEFAULT_ASSESSMENT_PARTS);
   const [resultMetadata, setResultMetadata] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -223,6 +225,8 @@ export default function StudentAcademics({ studentInfo }: { studentInfo: any }) 
         const serverRules: GradingRule[] | undefined = rData?.result?.gradingKey || rData?.gradingKey;
         const rules = Array.isArray(serverRules) && serverRules.length > 0 ? sortRules(serverRules) : DEFAULT_GRADING_RULES;
         setGradingRules(rules);
+        const parts = partsOfResult(rData?.result || rData, resultsArray);
+        setAssessmentParts(parts);
 
         const mappedGrades = resultsArray.map((r: any) => {
           const total = Number(r.totalScore ?? r.total ?? 0);
@@ -231,9 +235,7 @@ export default function StudentAcademics({ studentInfo }: { studentInfo: any }) 
 
           return {
             name: r.subjectName || r.subject?.name || "—",
-            ca1: r.firstCA ?? r.ca1 ?? 0,
-            ca2: r.secondCA ?? r.ca2 ?? 0,
-            exam: r.examScore ?? r.exam ?? 0,
+            marks: parts.map((p) => markOf(r, p.key)),
             total: total,
             grade: grade,
             classAvg: r.classAvg ?? r.classAverage ?? "-",
@@ -415,9 +417,9 @@ export default function StudentAcademics({ studentInfo }: { studentInfo: any }) 
                 <thead>
                   <tr className="bg-[#053d26] text-white">
                     <th className="py-2.5 px-3 text-left w-[25%] border border-[#053d26] font-bold">{t("rc.subject")}</th>
-                    <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.ca1")}<br/><span className="text-[9px] font-normal">(20)</span></th>
-                    <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.ca2")}<br/><span className="text-[9px] font-normal">(20)</span></th>
-                    <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.exam")}<br/><span className="text-[9px] font-normal">(60)</span></th>
+                    {assessmentParts.map((p) => (
+                      <th key={p.key} className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight uppercase">{p.name}<br/><span className="text-[9px] font-normal">({p.maxScore})</span></th>
+                    ))}
                     <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.total")}<br/><span className="text-[9px] font-normal">(100)</span></th>
                     <th className="py-2.5 px-1 border border-[#053d26] font-bold">{t("rc.grade")}</th>
                     <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.class_avg")}</th>
@@ -429,9 +431,9 @@ export default function StudentAcademics({ studentInfo }: { studentInfo: any }) 
                   {grades.map((g, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-[#f8fafc]" : "bg-white"}>
                       <td className="py-2 px-3 text-left font-bold text-[#053d26] border border-gray-300">{g.name}</td>
-                      <td className="py-2 px-1 border border-gray-300 text-gray-700">{g.ca1}</td>
-                      <td className="py-2 px-1 border border-gray-300 text-gray-700">{g.ca2}</td>
-                      <td className="py-2 px-1 border border-gray-300 text-gray-700">{g.exam}</td>
+                      {g.marks.map((mark: number | null, j: number) => (
+                        <td key={assessmentParts[j]?.key ?? j} className="py-2 px-1 border border-gray-300 text-gray-700">{mark ?? "-"}</td>
+                      ))}
                       <td className="py-2 px-1 border border-gray-300 font-black text-[#053d26]">{g.total}</td>
                       <td className="py-2 px-1 border border-gray-300 font-bold text-[#053d26]">{g.grade}</td>
                       <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(g.classAvg)}</td>

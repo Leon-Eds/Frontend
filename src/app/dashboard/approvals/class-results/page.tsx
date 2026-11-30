@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { show, subjectPosition, formatAverage, ordinal } from "@/lib/result-display";
 import { useGradingRules, gradeFor, remarkFor } from "@/lib/grading";
 import GradingKey from "@/components/shared/GradingKey";
+import { markOf, partsOfResult } from "@/lib/assessment";
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
 
 function FormClassResultsInner() {
@@ -46,6 +47,7 @@ function FormClassResultsInner() {
   const currentResult = results[currentIndex];
   const classGradingRules = useGradingRules(urlClassId);
   const gradingRules = currentResult?.gradingKey?.length ? currentResult.gradingKey : classGradingRules;
+  const assessmentParts = partsOfResult(currentResult, currentResult?.subjects || currentResult?.subjectScores || []);
   let sId = currentResult?.studentId || currentResult?.student?.id || currentResult?.id || currentIndex.toString();
   let subjects = currentResult?.subjects || currentResult?.subjectScores || [];
 
@@ -290,6 +292,9 @@ function FormClassResultsInner() {
           firstCA: s.firstCA,
           secondCA: s.secondCA,
           examScore: s.exam || s.examScore,
+          breakdown: s.breakdown,
+          componentScores: s.componentScores,
+          gradeRemark: s.gradeRemark,
           totalScore: s.total || s.totalScore,
           grade: s.grade,
           remark: s.remark
@@ -517,9 +522,9 @@ function FormClassResultsInner() {
                 <thead>
                   <tr className="bg-[#053d26] text-white">
                     <th className="py-2.5 px-3 text-left w-[25%] border border-[#053d26] font-bold">{t("rc.subject")}</th>
-                    <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.ca1")}<br/><span className="text-[9px] font-normal">(20)</span></th>
-                    <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.ca2")}<br/><span className="text-[9px] font-normal">(20)</span></th>
-                    <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.exam")}<br/><span className="text-[9px] font-normal">(60)</span></th>
+                    {assessmentParts.map((p) => (
+                      <th key={p.key} className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight uppercase">{p.name}<br/><span className="text-[9px] font-normal">({p.maxScore})</span></th>
+                    ))}
                     <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.total")}<br/><span className="text-[9px] font-normal">(100)</span></th>
                     <th className="py-2.5 px-1 border border-[#053d26] font-bold">{t("rc.grade")}</th>
                     <th className="py-2.5 px-1 border border-[#053d26] font-bold leading-tight">{t("rc.class_avg")}</th>
@@ -540,9 +545,9 @@ function FormClassResultsInner() {
                     return (
                       <tr key={i} className={i % 2 === 0 ? "bg-[#f8fafc]" : "bg-white"}>
                         <td className="py-2 px-3 text-left font-bold text-[#053d26] border border-gray-300">{subjName}</td>
-                        <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(subj.firstCA)}</td>
-                        <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(subj.secondCA)}</td>
-                        <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(subj.examScore, subj.exam)}</td>
+                        {assessmentParts.map((p) => (
+                          <td key={p.key} className="py-2 px-1 border border-gray-300 text-gray-700">{show(markOf(subj, p.key))}</td>
+                        ))}
                         <td className="py-2 px-1 border border-gray-300 font-black text-[#053d26]">{show(subj.totalScore, subj.total)}</td>
                         <td className="py-2 px-1 border border-gray-300 font-bold text-[#053d26]">{sGrade}</td>
                         <td className="py-2 px-1 border border-gray-300 text-gray-700">{show(subj.classAverage, subj.classAvg)}</td>
