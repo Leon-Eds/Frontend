@@ -72,6 +72,12 @@ export const grading: PageDict = {
     "asm.err_whole": "Marks must be whole numbers of at least 1.",
     "asm.err_duplicate": "Each part name can only be used once.",
     "asm.err_total": "The parts must add up to exactly 100.",
+    "guide.title": "You can now set up your school's grading",
+    "guide.desc": "Set your own grade boundaries (for example, A = 70–100) and split each subject's 100 marks into your own parts, like tests, projects and exam. Do it for the whole school or for individual classes.",
+    "guide.grading": "Set grade boundaries",
+    "guide.breakdown": "Set score breakdown",
+    "guide.skip": "Skip",
+    "guide.skip_failed": "Couldn't skip right now. Please try again."
   },
   ig: {},
   yo: {},

@@ -1809,6 +1809,13 @@ export const reportCardApi = {
 };
 
 // Grading
+export interface GradingGuideStatus {
+  show: boolean;
+  dismissed: boolean;
+  hasGradingScale: boolean;
+  hasScoreBreakdown: boolean;
+}
+
 export const gradingApi = {
   setRules: async (data: SetGradingRulesRequest) => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/grading/rules`, {
@@ -1840,6 +1847,23 @@ export const gradingApi = {
   clearClassRules: async (classId: string) => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/grading/rules/classes/${encodeURIComponent(classId)}`, {
       method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  // Whether admins should see the "set up grading" banner on the dashboard
+  getGuide: async (): Promise<GradingGuideStatus> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/grading/guide`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<GradingGuideStatus>(res);
+  },
+
+  // Hide the banner for every admin at the school
+  dismissGuide: async () => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/grading/guide/dismiss`, {
+      method: 'POST',
       headers: getAuthHeaders(),
     });
     return handleResponse(res);
