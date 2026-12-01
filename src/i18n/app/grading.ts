@@ -77,6 +77,7 @@ export const grading: PageDict = {
     "guide.grading": "Set grade boundaries",
     "guide.breakdown": "Set score breakdown",
     "guide.skip": "Skip",
+    "guide.close": "Close",
     "guide.skip_failed": "Couldn't skip right now. Please try again."
   },
   ig: {},

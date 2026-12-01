@@ -8,7 +8,7 @@ import { dashboardApi, DashboardStats, sessionApi, schoolApi } from "@/lib/api";
 import StatCard from "@/components/dashboard/StatCard";
 import DataTable from "@/components/dashboard/DataTable";
 import SetupGuide from "@/components/dashboard/SetupGuide";
-import GradingGuideBanner from "@/components/dashboard/GradingGuideBanner";
+import GradingGuidePopup from "@/components/dashboard/GradingGuidePopup";
 import { useLanguage } from "@/components/LanguageProvider";
 import { GraduationCap, Users, FileText, UserPlus, FileOutput, Plus, Loader2, BookOpen, Calendar, Settings, CreditCard, X, Zap } from "lucide-react";
 
@@ -278,8 +278,8 @@ export default function DashboardOverview() {
         </div>
       )}
 
-      {/* Grading set-up banner (school admins only; skipping hides it for the whole school) */}
-      {user?.role === "SchoolAdmin" && <GradingGuideBanner />}
+      {/* Grading set-up pop-up (school admins only; skipping hides it for the whole school). Waits until the session pop-up is gone. */}
+      {user?.role === "SchoolAdmin" && hasSessions && hasTerms && <GradingGuidePopup />}
 
       {/* Admin Setup Guide */}
       <SetupGuide />
