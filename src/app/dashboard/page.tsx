@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import toast from 'react-hot-toast';
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { dashboardApi, DashboardStats, sessionApi, schoolApi } from "@/lib/api";
+import { dashboardApi, DashboardStats, sessionApi } from "@/lib/api";
 import StatCard from "@/components/dashboard/StatCard";
 import DataTable from "@/components/dashboard/DataTable";
 import SetupGuide from "@/components/dashboard/SetupGuide";
 import GradingGuidePopup from "@/components/dashboard/GradingGuidePopup";
 import { useLanguage } from "@/components/LanguageProvider";
-import { GraduationCap, Users, FileText, UserPlus, FileOutput, Plus, Loader2, BookOpen, Calendar, Settings, CreditCard, X, Zap } from "lucide-react";
+import { GraduationCap, Users, FileText, UserPlus, FileOutput, Plus, Loader2, BookOpen, Calendar, Settings, CreditCard, X } from "lucide-react";
 
 const AVAILABLE_SHORTCUTS = [
   { id: 'new-student', title: 'dash.sc.new_student', desc: 'dash.sc.new_student_d', href: '/dashboard/students/new', color: 'bg-[#053d26]', iconBg: 'bg-white/10', iconColor: 'text-white', icon: UserPlus, titleColor: 'text-white', descColor: 'text-green-200' },
@@ -26,7 +26,6 @@ export default function DashboardOverview() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showUpgradePrompt, setShowUpgradePrompt] = useState(false);
 
   const [user, setUser] = useState<any>(null);
   const [hasSessions, setHasSessions] = useState<boolean>(true);
@@ -76,37 +75,6 @@ export default function DashboardOverview() {
     try {
       const parsedUser = JSON.parse(storedUser || "{}");
       setUser(parsedUser);
-
-      // Upgrade Prompt Logic — check both localStorage and fresh backend data
-      const checkPlan = async () => {
-        let currentPlan = parsedUser.subscriptionPlan || "Free";
-        
-        // Try to refresh plan from backend if school admin
-        if (parsedUser.role !== "SuperAdmin" && parsedUser.schoolId) {
-          try {
-            const school = await schoolApi.getById(parsedUser.schoolId) as any;
-            if (school && school.subscriptionPlan) {
-              currentPlan = school.subscriptionPlan;
-              // Update localStorage so it stays fresh
-              if (currentPlan !== parsedUser.subscriptionPlan) {
-                const updatedUser = { ...parsedUser, subscriptionPlan: currentPlan };
-                localStorage.setItem("leoned_user", JSON.stringify(updatedUser));
-              }
-            }
-          } catch (_) {
-            // Silently fall back to localStorage value
-          }
-        }
-        
-        if (parsedUser.role !== "SuperAdmin" && (!currentPlan || currentPlan === "Free")) {
-          const dismissed = localStorage.getItem("leoned_upgrade_dismissed");
-          if (!dismissed) {
-            setShowUpgradePrompt(true);
-          }
-        }
-      };
-      
-      checkPlan();
 
       const userRole = parsedUser.role?.toLowerCase();
       if (userRole === "teacher" || userRole === "faculty") {
@@ -232,38 +200,6 @@ export default function DashboardOverview() {
           {welcomePre}<span className="text-[#b05e1c] font-semibold">{termLabel}</span>{welcomePost}
         </p>
       </div>
-
-      {/* Upgrade Prompt */}
-      {showUpgradePrompt && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm animate-in slide-in-from-top duration-500">
-          <div className="flex items-start gap-4">
-            <div className="p-3 bg-blue-100 rounded-2xl text-blue-600">
-              <Zap className="h-6 w-6" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-1">{t("dash.upgrade_title")}</h3>
-              <p className="text-sm text-gray-600">{t("dash.upgrade_desc")}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              onClick={() => {
-                setShowUpgradePrompt(false);
-                localStorage.setItem("leoned_upgrade_dismissed", "true");
-              }}
-              className="px-4 py-2 text-sm font-bold text-gray-500 hover:bg-white/50 rounded-xl transition-colors"
-            >
-              {t("common.dismiss")}
-            </button>
-            <Link
-              href="/dashboard/settings/billing"
-              className="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 shadow-md transition-all hover:shadow-lg text-sm"
-            >
-              {t("dash.view_plans")}
-            </Link>
-          </div>
-        </div>
-      )}
 
       {/* Warning if no teachers created */}
       {user?.role !== "SuperAdmin" && totalTeachers === 0 && (

@@ -33,7 +33,6 @@ export default function RegisterSchoolPage() {
     adminRole: "",
     password: "",
     confirmPassword: "",
-    subscriptionPlan: "Free",
   });
 
   const steps = [
@@ -104,7 +103,6 @@ export default function RegisterSchoolPage() {
         password: formData.password,
         phone: formData.adminPhone || undefined,
         address: formData.address || undefined,
-        subscriptionPlan: formData.subscriptionPlan as any,
       });
 
       // Automatically log the user in

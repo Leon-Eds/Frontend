@@ -3,11 +3,12 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Settings, Bell, Lock, Palette, Globe, Building2, Save, Loader2, AlertCircle, CheckCircle2, X, Key, Download, Activity, Sun, Moon, RefreshCw, Check, CreditCard, Camera, Banknote, UserCircle, PenTool, Award, ListOrdered } from "lucide-react";
-import { authApi, studentApi, schoolApi, paymentApi, uploadToCloudinary, teacherPortalApi } from "@/lib/api";
+import { authApi, studentApi, schoolApi, uploadToCloudinary, teacherPortalApi, idCardApi } from "@/lib/api";
+import { IdCardPreviewModal } from "@/components/shared/IdCardPreview";
 import { useLanguage, Language, languages, localeFor } from "@/components/LanguageProvider";
 import SignaturePad from "@/components/shared/SignaturePad";
 
-type SettingsSection = 'school' | 'profile' | 'notifications' | 'security' | 'appearance' | 'localization' | 'advanced' | 'billing' | 'financeSetup' | 'grading' | 'assessment' | null;
+type SettingsSection = 'school' | 'profile' | 'notifications' | 'security' | 'appearance' | 'localization' | 'advanced' | 'financeSetup' | 'grading' | 'assessment' | null;
 
 const THEMES = [
   { id: 'forest', label: 'Forest', colors: ['#053d26', '#047857', '#34d399'] },
@@ -65,7 +66,7 @@ export default function SettingsPage() {
   const [staffWorkDays, setStaffWorkDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [schoolTimeZone, setSchoolTimeZone] = useState("Africa/Lagos");
   const [isSavingAttendance, setIsSavingAttendance] = useState(false);
-  const [isDownloadingCard, setIsDownloadingCard] = useState(false);
+  const [showIdCard, setShowIdCard] = useState(false);
 
   // Security / change password state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -92,13 +93,6 @@ export default function SettingsPage() {
   const [diagnosticStatus, setDiagnosticStatus] = useState<'idle' | 'running' | 'success' | 'error'>('idle');
   const [diagnosticLogs, setDiagnosticLogs] = useState<string[]>([]);
   const [studentsCount, setStudentsCount] = useState(0);
-
-  // Billing state
-  const [paymentPlans, setPaymentPlans] = useState<any[]>([]);
-  const [selectedPlanId, setSelectedPlanId] = useState<string>("");
-  const [activePlan, setActivePlan] = useState<string>("Free");
-  const [billingCycle, setBillingCycle] = useState<string>("monthly");
-  const [isSubscribing, setIsSubscribing] = useState(false);
 
   // Toast
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -137,7 +131,6 @@ export default function SettingsPage() {
             setPrincipalName(parsedUser.principalName || "");
           }
 
-          if (parsedUser.subscriptionPlan) setActivePlan(parsedUser.subscriptionPlan);
         if (parsedUser.address || parsedUser.schoolAddress) setSchoolAddress(parsedUser.address || parsedUser.schoolAddress);
         if (parsedUser.phone || parsedUser.adminPhone) setSchoolPhone(parsedUser.phone || parsedUser.adminPhone);
         
@@ -186,16 +179,11 @@ export default function SettingsPage() {
       // Redirect legacy ?section= links to the section's own URL
       const params = new URLSearchParams(window.location.search);
       const section = params.get("section");
-      if (section && ['school', 'profile', 'notifications', 'security', 'appearance', 'localization', 'advanced', 'billing'].includes(section)) {
+      if (section && ['school', 'profile', 'notifications', 'security', 'appearance', 'localization', 'advanced'].includes(section)) {
         router.replace(`/dashboard/settings/${section}`);
       }
 
-      // Fetch payment plans for billing section
       if (parsedUser?.role === 'SchoolAdmin' || !parsedUser?.role || parsedUser?.role === 'Admin') {
-        schoolApi.getPlans().then(plansData => {
-          setPaymentPlans((plansData as any)?.data || plansData || []);
-        }).catch(() => {});
-
         // Fetch latest school profile to get address and phone
         const sId = parsedUser?.schoolId || parsedUser?.SchoolId || parsedUser?.id;
         if (sId) {
@@ -558,31 +546,9 @@ export default function SettingsPage() {
     setDiagnosticStatus('success');
   };
 
-  const handleSubscribe = async () => {
-    if (!selectedPlanId) {
-      setToast({ message: t("set.plan_req"), type: "error" });
-      return;
-    }
-    setIsSubscribing(true);
-    try {
-      const callbackUrl = `${window.location.origin}/payment/callback`;
-      const res = await paymentApi.subscribe(selectedPlanId, callbackUrl);
-      if ((res as any)?.authorizationUrl || (res as any)?.authorization_url) {
-        window.location.href = (res as any).authorizationUrl || (res as any).authorization_url;
-      } else {
-        setToast({ message: t("set.sub_ok"), type: "success" });
-      }
-    } catch (err) {
-      setToast({ message: t("set.sub_failed"), type: "error" });
-    } finally {
-      setIsSubscribing(false);
-    }
-  };
-
   const allSections = [
     { id: 'school' as const, icon: Building2, title: t('set.sec.school'), description: t('set.sec.school_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
     { id: 'profile' as const, icon: UserCircle, title: t('set.sec.profile'), description: t('set.sec.profile_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
-    { id: 'billing' as const, icon: CreditCard, title: t('layout.nav.billing_plans'), description: t('set.sec.billing_d'), color: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-900/20' },
     { id: 'financeSetup' as const, href: '/dashboard/finance/setup', icon: Banknote, title: t('set.sec.finance'), description: t('set.sec.finance_d'), color: 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-teal-900/20' },
     { id: 'grading' as const, href: '/dashboard/grading', icon: Award, title: t('set.sec.grading'), description: t('set.sec.grading_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
     { id: 'assessment' as const, href: '/dashboard/assessment', icon: ListOrdered, title: t('set.sec.assessment'), description: t('set.sec.assessment_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
@@ -870,32 +836,11 @@ export default function SettingsPage() {
                     <p className="font-bold text-gray-900">{staffNumber || t("set.staff_id_pending")}</p>
                   </div>
                   <button
-                    onClick={async () => {
-                      setIsDownloadingCard(true);
-                      try {
-                        const blob = await teacherPortalApi.downloadMyIdCardPdf();
-                        const url = window.URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = `Staff-ID-${staffNumber || 'card'}.pdf`;
-                        document.body.appendChild(a);
-                        a.click();
-                        a.remove();
-                        window.URL.revokeObjectURL(url);
-                        if (!staffNumber) {
-                          teacherPortalApi.getProfile().then((p: any) => p?.staffNumber && setStaffNumber(p.staffNumber)).catch(() => {});
-                        }
-                      } catch (err) {
-                        setToast({ message: err instanceof Error ? err.message : t("fac.id_failed"), type: "error" });
-                      } finally {
-                        setIsDownloadingCard(false);
-                      }
-                    }}
-                    disabled={isDownloadingCard}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#053d26] hover:bg-[#042c1b] text-white rounded-xl font-bold text-sm transition-colors disabled:opacity-60"
+                    onClick={() => setShowIdCard(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#053d26] hover:bg-[#042c1b] text-white rounded-xl font-bold text-sm transition-colors"
                   >
-                    {isDownloadingCard ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-                    {t("set.download_id")}
+                    <CreditCard className="h-4 w-4" />
+                    {t("idc.preview")}
                   </button>
                 </div>
               </div>
@@ -907,115 +852,6 @@ export default function SettingsPage() {
                 {isSavingProfile ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 {t("set.save_profile")}
               </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {activeSection === 'billing' && (
-        <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100 animate-in fade-in slide-in-from-top-2">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-900">{t("set.billing_title")}</h2>
-            <button onClick={() => setActiveSection(null)} className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer"><X className="h-5 w-5" /></button>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl">
-            <div className="space-y-6">
-              <h3 className="text-lg font-bold text-gray-900">{t("set.select_plan")}</h3>
-              <div className="space-y-4">
-                {paymentPlans.length > 0 ? paymentPlans.map((plan) => (
-                  <label key={plan.id} className={`flex items-start gap-4 p-5 rounded-2xl border-2 cursor-pointer transition-all ${
-                    selectedPlanId === plan.id ? 'border-[#053d26] bg-green-50/30' : 'border-gray-100 bg-white hover:border-gray-200'
-                  }`}>
-                    <input
-                      type="radio"
-                      name="plan"
-                      value={plan.id}
-                      checked={selectedPlanId === plan.id}
-                      onChange={() => setSelectedPlanId(plan.id)}
-                      className="mt-1 h-5 w-5 text-[#053d26] focus:ring-[#053d26] accent-[#053d26]"
-                    />
-                    <div className="flex-1">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="font-bold text-gray-900">{plan.name}</span>
-                        <span className="font-bold text-[#053d26]">₦{(plan.amount ?? plan.price ?? 0).toString().replace('$', '').replace('₦', '')}/{plan.billingCycle === 'annual' ? t("set.per_yr") : t("set.per_mo")}</span>
-                      </div>
-                      <p className="text-xs text-gray-500 mb-2">{t("set.plan_limits", { s: plan.maxStudents || plan.studentLimit || t("set.unlimited"), t: plan.maxTeachers || plan.teacherLimit || t("set.unlimited") })}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {(plan.features || []).slice(0, 3).map((f: string, i: number) => (
-                          <span key={i} className="text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-gray-50 px-2 py-1 rounded-md">{f}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </label>
-                )) : (
-                  <p className="text-sm text-gray-500 italic p-4 bg-gray-50 rounded-xl">{t("set.no_plans")}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <h3 className="text-lg font-bold text-gray-900">{t("set.cycle")}</h3>
-              <div className="space-y-4">
-                <label className={`flex items-center gap-4 p-5 rounded-2xl border-2 cursor-pointer transition-all ${
-                  billingCycle === 'monthly' ? 'border-[#053d26] bg-green-50/30' : 'border-gray-100 bg-white hover:border-gray-200'
-                }`}>
-                  <input
-                    type="radio"
-                    name="billingCycle"
-                    value="monthly"
-                    checked={billingCycle === 'monthly'}
-                    onChange={() => setBillingCycle('monthly')}
-                    className="h-5 w-5 text-[#053d26] focus:ring-[#053d26] accent-[#053d26]"
-                  />
-                  <div>
-                    <span className="font-bold text-gray-900 block">{t("set.monthly")}</span>
-                    <span className="text-xs text-gray-500 block mt-0.5">{t("set.monthly_d")}</span>
-                  </div>
-                </label>
-                <label className={`flex items-center gap-4 p-5 rounded-2xl border-2 cursor-pointer transition-all ${
-                  billingCycle === 'annual' ? 'border-[#053d26] bg-green-50/30' : 'border-gray-100 bg-white hover:border-gray-200'
-                }`}>
-                  <input
-                    type="radio"
-                    name="billingCycle"
-                    value="annual"
-                    checked={billingCycle === 'annual'}
-                    onChange={() => setBillingCycle('annual')}
-                    className="h-5 w-5 text-[#053d26] focus:ring-[#053d26] accent-[#053d26]"
-                  />
-                  <div className="flex-1 flex justify-between items-center">
-                    <div>
-                      <span className="font-bold text-gray-900 block">{t("set.annual")}</span>
-                      <span className="text-xs text-gray-500 block mt-0.5">{t("set.annual_d")}</span>
-                    </div>
-                    <span className="bg-green-100 text-[#053d26] text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md">{t("set.save20")}</span>
-                  </div>
-                </label>
-              </div>
-
-              <div className="pt-6 border-t border-gray-100">
-                <button
-                  onClick={handleSubscribe}
-                  disabled={
-                    !selectedPlanId || 
-                    isSubscribing || 
-                    paymentPlans.find(p => p.id === selectedPlanId)?.name?.toLowerCase() === 'free' ||
-                    paymentPlans.find(p => p.id === selectedPlanId)?.name?.toLowerCase() === activePlan?.toLowerCase()
-                  }
-                  className="w-full flex justify-center items-center gap-2 px-6 py-4 rounded-xl bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors disabled:opacity-50"
-                >
-                  {isSubscribing ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />}
-                  {isSubscribing 
-                    ? t("set.checkout") 
-                    : paymentPlans.find(p => p.id === selectedPlanId)?.name?.toLowerCase() === 'free' 
-                      ? t("set.free_default") 
-                      : paymentPlans.find(p => p.id === selectedPlanId)?.name?.toLowerCase() === activePlan?.toLowerCase() 
-                        ? t("set.current_plan") 
-                        : t("set.proceed")
-                  }
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -1519,6 +1355,9 @@ export default function SettingsPage() {
           {toast.message}
           <button onClick={() => setToast(null)} className="ml-2 text-white/70 hover:text-white"><X className="h-4 w-4" /></button>
         </div>
+      )}
+      {showIdCard && (
+        <IdCardPreviewModal title={t("idc.my_card")} load={idCardApi.myPreview} onClose={() => setShowIdCard(false)} />
       )}
     </div>
   );

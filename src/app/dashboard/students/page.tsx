@@ -1,14 +1,14 @@
 "use client";
 
-import IdCard from "@/components/shared/IdCard";
+import { AdminIdCardModal } from "@/components/shared/IdCardPreview";
 import StudentAttendanceCard from "@/components/student-attendance/StudentAttendanceCard";
 
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { Eye, Edit2, Download, TrendingUp, AlertCircle, CheckCircle2, Loader2, UserPlus, X, Trash2, Save, GraduationCap, Power, CreditCard, Printer, Search } from 'lucide-react';
+import { Eye, Edit2, Download, TrendingUp, AlertCircle, CheckCircle2, Loader2, UserPlus, X, Trash2, Save, GraduationCap, Power, CreditCard, Search } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { studentApi, schoolApi, promotionApi, classApi, classLabel, Student, UpdateStudentRequest, formatDate } from '@/lib/api';
+import { studentApi, promotionApi, classApi, classLabel, Student, UpdateStudentRequest, formatDate, idCardApi } from '@/lib/api';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from "@/components/LanguageProvider";
@@ -62,46 +62,9 @@ export default function StudentsPage() {
 
   // ID Card modal
   const [idCardStudent, setIdCardStudent] = useState<Student | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [principalName, setPrincipalName] = useState<string>('Principal');
-  const [schoolInfo, setSchoolInfo] = useState({ name: '', address: '', phone: '', logo: '', theme: '#053d26' });
-  const idCardRef = useRef<HTMLDivElement>(null);
 
   const [classes, setClasses] = useState<any[]>([]);
   const [selectedClass, setSelectedClass] = useState<string>("All");
-
-  useEffect(() => {
-    try {
-      const user = localStorage.getItem('leoned_user');
-      if (user) {
-        const parsed = JSON.parse(user);
-        const sId = parsed?.schoolId || parsed?.SchoolId || '';
-        setSchoolInfo({
-          name: parsed.schoolName || 'LeonEd Academy',
-          address: parsed.address || parsed.schoolAddress || '',
-          phone: parsed.phone || parsed.adminPhone || '',
-          logo: parsed.logoUrl || '',
-          theme: (sId ? localStorage.getItem(`leoned_theme_${sId}`) : null) || '#053d26'
-        });
-
-        if (sId) {
-          schoolApi.getById(sId).then((school: any) => {
-            if (school) {
-              setSchoolInfo(prev => ({
-                ...prev,
-                address: school.address || prev.address,
-                phone: school.contactPhone || school.phone || prev.phone,
-                name: school.name || prev.name
-              }));
-              if (school.ownerName || school.principalName || school.adminName) {
-                setPrincipalName(school.principalName || school.ownerName || school.adminName);
-              }
-            }
-          }).catch(() => {});
-        }
-      }
-    } catch {}
-  }, []);
 
   // Edit modal
   const [editStudent, setEditStudent] = useState<Student | null>(null);
@@ -212,26 +175,6 @@ export default function StudentsPage() {
   const handlePreviewIdCard = (student: Student) => {
     setViewStudent(null);
     setIdCardStudent(student);
-  };
-
-  const handleDownloadFromPreview = async () => {
-    if (!idCardStudent) return;
-    const toastId = toast.loading(t("common.downloading_pdf"));
-    try {
-      const blob = await studentApi.downloadIdCardPdf(idCardStudent.id || (idCardStudent as any)._id);
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ID-Card-${idCardStudent.admissionNumber || idCardStudent.fullName}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-      toast.success(t("common.downloaded"), { id: toastId });
-    } catch (err: any) {
-      toast.error(t("common.download_failed"), { id: toastId });
-      console.error(err);
-    }
   };
 
   const closePreview = () => {
@@ -817,61 +760,13 @@ export default function StudentsPage() {
 
       {/* ID Card Preview Modal */}
       {idCardStudent && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-gray-100 bg-gray-50 shrink-0 gap-4">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                <h3 className="font-bold text-lg text-gray-800">{t("stu.id_preview")}</h3>
-              </div>
-              <div className="flex items-center gap-2 self-end sm:self-auto">
-                <button onClick={() => window.print()} className="p-2 bg-white rounded-lg border border-gray-200 text-gray-600 hover:text-[#053d26] shadow-sm hover:bg-gray-50 transition-all" title={t("stu.print_id")}>
-                  <Printer className="h-4 w-4" />
-                </button>
-                <button 
-                  onClick={handleDownloadFromPreview}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#053d26] hover:bg-[#042c1b] text-white rounded-lg font-bold text-sm transition-colors"
-                >
-                  <Download className="w-4 h-4" /> {t("common.download_pdf")}
-                </button>
-                <button 
-                  onClick={closePreview}
-                  className="p-2 hover:bg-gray-200 text-gray-500 rounded-lg transition-colors ml-2"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-            
-            <div className="flex-1 bg-gray-100 p-8 overflow-y-auto flex items-center justify-center">
-              <div className="scale-75 sm:scale-90 md:scale-100 origin-top flex justify-center">
-                <IdCard 
-                  ref={idCardRef}
-                  student={idCardStudent}
-                  schoolInfo={schoolInfo}
-                  idCardColor={schoolInfo.theme}
-                />
-              </div>
-            </div>
-            
-            {/* Print Styles */}
-            <style dangerouslySetInnerHTML={{__html: `
-              @media print {
-                body * { visibility: hidden; }
-                .id-card-container, .id-card-container * { visibility: visible; }
-                .id-card-container {
-                  position: absolute;
-                  left: 0;
-                  top: 0;
-                  transform: scale(0.9);
-                  transform-origin: top left;
-                  -webkit-print-color-adjust: exact !important;
-                  print-color-adjust: exact !important;
-                }
-                @page { size: landscape; margin: 0; }
-              }
-            `}} />
-          </div>
-        </div>
+        <AdminIdCardModal
+          title={idCardStudent.fullName}
+          loadPreview={() => idCardApi.studentPreview(idCardStudent.id)}
+          downloadPdf={() => studentApi.downloadIdCardPdf(idCardStudent.id)}
+          fileName={`ID-Card-${idCardStudent.admissionNumber || idCardStudent.fullName}.pdf`}
+          onClose={closePreview}
+        />
       )}
 
       {/* Reset Password Confirmation Modal */}

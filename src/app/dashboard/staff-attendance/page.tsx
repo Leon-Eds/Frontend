@@ -8,7 +8,7 @@ import {
   CalendarOff,
   ChevronLeft,
   ChevronRight,
-  Download,
+  CreditCard,
   History,
   Loader2,
   QrCode,
@@ -17,10 +17,11 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { staffAttendanceApi, StaffRegister, StaffAttendanceStatus, SchoolDayOff, StaffMember } from "@/lib/api";
+import { staffAttendanceApi, idCardApi, StaffRegister, StaffAttendanceStatus, SchoolDayOff, StaffMember } from "@/lib/api";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
 import StaffAttendanceHistory from "@/components/staff-attendance/StaffAttendanceHistory";
-import { staffStatusStyle, localDateStr, shiftDate, formatTime, formatDay, saveBlob } from "@/components/staff-attendance/status";
+import { AdminIdCardModal } from "@/components/shared/IdCardPreview";
+import { staffStatusStyle, localDateStr, shiftDate, formatTime, formatDay } from "@/components/staff-attendance/status";
 
 const MARKABLE: StaffAttendanceStatus[] = ["Present", "Late", "Absent", "Excused"];
 const ROLE_FILTERS = ["All", "Teacher", "Bursar", "AttendanceOfficer"] as const;
@@ -36,7 +37,7 @@ export default function StaffAttendancePage() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<(typeof ROLE_FILTERS)[number]>("All");
   const [historyFor, setHistoryFor] = useState<StaffMember | null>(null);
-  const [downloadingUserId, setDownloadingUserId] = useState<string | null>(null);
+  const [cardFor, setCardFor] = useState<StaffMember | null>(null);
 
   const [daysOff, setDaysOff] = useState<SchoolDayOff[]>([]);
   const [newDayOff, setNewDayOff] = useState({ date: "", reason: "" });
@@ -91,17 +92,6 @@ export default function StaffAttendancePage() {
       toast.error(err instanceof Error ? err.message : t("satt.save_failed"));
     } finally {
       setSavingUserId(null);
-    }
-  };
-
-  const downloadCard = async (member: StaffMember) => {
-    setDownloadingUserId(member.userId);
-    try {
-      saveBlob(await staffAttendanceApi.downloadIdCardPdf(member.userId), `staff_id_card_${member.staffNumber || member.userId}.pdf`);
-    } catch {
-      toast.error(t("satt.card_failed"));
-    } finally {
-      setDownloadingUserId(null);
     }
   };
 
@@ -299,8 +289,8 @@ export default function StaffAttendancePage() {
                         <button onClick={() => setHistoryFor(member)} aria-label={t("satt.history_for", { name: member.fullName })} title={t("satt.history")} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900">
                           <History className="h-4 w-4" />
                         </button>
-                        <button onClick={() => downloadCard(member)} disabled={downloadingUserId === member.userId} aria-label={t("satt.card_for", { name: member.fullName })} title={t("satt.id_card")} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-60">
-                          {downloadingUserId === member.userId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                        <button onClick={() => setCardFor(member)} aria-label={t("satt.card_for", { name: member.fullName })} title={t("satt.id_card")} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900">
+                          <CreditCard className="h-4 w-4" />
                         </button>
                       </div>
                     </li>
@@ -379,6 +369,15 @@ export default function StaffAttendancePage() {
             <StaffAttendanceHistory load={loadHistory} />
           </div>
         </div>
+      )}
+      {cardFor && (
+        <AdminIdCardModal
+          title={cardFor.fullName}
+          loadPreview={() => idCardApi.staffPreview(cardFor.userId)}
+          downloadPdf={() => staffAttendanceApi.downloadIdCardPdf(cardFor.userId)}
+          fileName={`staff_id_card_${cardFor.staffNumber || cardFor.userId}.pdf`}
+          onClose={() => setCardFor(null)}
+        />
       )}
     </div>
   );

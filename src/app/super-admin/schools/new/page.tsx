@@ -7,7 +7,7 @@ import {
   Lock, 
   Phone, 
   MapPin, 
-  CreditCard, 
+  
   ShieldCheck, 
   ArrowLeft,
   Loader2,
@@ -32,7 +32,6 @@ export default function RegisterNewSchool() {
     password: "",
     phone: "",
     address: "",
-    subscriptionPlan: "Free" as any
   });
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -167,37 +166,6 @@ export default function RegisterNewSchool() {
                 />
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Plan Selection */}
-        <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100 space-y-6 text-gray-900">
-          <div className="flex items-center gap-3 pb-4 border-b border-gray-50">
-            <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
-              <CreditCard className="h-5 w-5" />
-            </div>
-            <h2 className="text-xl font-bold text-gray-900">{t("snw.plan")}</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {['Free', 'Plus', 'Premium'].map((plan) => (
-              <button
-                key={plan}
-                type="button"
-                onClick={() => setFormData({...formData, subscriptionPlan: plan as any})}
-                className={`p-6 rounded-[2rem] border-2 transition-all text-left space-y-2 ${
-                  formData.subscriptionPlan === plan 
-                    ? "border-[#053d26] bg-green-50/50" 
-                    : "border-gray-100 bg-gray-50 hover:border-gray-200"
-                }`}
-              >
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-gray-900">{plan}</span>
-                  {formData.subscriptionPlan === plan && <CheckCircle2 className="h-5 w-5 text-[#053d26]" />}
-                </div>
-                <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">{plan === 'Free' ? '$0/mo' : plan === 'Plus' ? '$49/mo' : '$99/mo'}</p>
-              </button>
-            ))}
           </div>
         </div>
 

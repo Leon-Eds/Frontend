@@ -4,19 +4,17 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { LeonEdLogoText } from "@/components/ui/LeonEdText";
-import { dashboardApi, schoolApi, paymentApi, DashboardStats } from "@/lib/api";
+import { dashboardApi, schoolApi, DashboardStats } from "@/lib/api";
+import LiveSubscriptionsNotice from "@/components/super-admin/LiveSubscriptionsNotice";
 import DataTable from "@/components/dashboard/DataTable";
 import {
   School,
   Users,
   CreditCard,
-  TrendingUp,
   Plus,
   Loader2,
-  AlertCircle,
   Activity,
   ArrowRight,
-  Server,
   Database,
   ShieldAlert,
   GraduationCap,
@@ -47,11 +45,9 @@ export default function SuperAdminDashboard() {
   const router = useRouter();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [schools, setSchools] = useState<any[]>([]);
-  const [plans, setPlans] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [user, setUser] = useState<any>(null);
-  const [overviewData, setOverviewData] = useState<any>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
@@ -76,11 +72,9 @@ export default function SuperAdminDashboard() {
 
       const fetchData = async () => {
         try {
-          const [statsData, schoolsData, plansData, subscriptionData] = await Promise.all([
+          const [statsData, schoolsData] = await Promise.all([
             dashboardApi.getSuperAdminDashboard(),
             schoolApi.getAll().catch(() => null),
-            schoolApi.getPlans().catch(() => []),
-            paymentApi.getSubscriptionOverview().catch(() => null)
           ]);
           let allLocalActivities: any[] = [];
           if (typeof window !== 'undefined') {
@@ -133,9 +127,6 @@ export default function SuperAdminDashboard() {
           }
 
           setSchools(extractedSchools);
-          const fetchedPlans = (plansData as any)?.data || plansData || [];
-          setPlans(fetchedPlans);
-          setOverviewData((subscriptionData as any)?.data || subscriptionData || null);
 
           // Enrich schools with detail data (for currentTeacherCount, currentStudentCount)
           if (extractedSchools.length > 0) {
@@ -250,32 +241,10 @@ export default function SuperAdminDashboard() {
     }, 0);
   }
 
-  let computedActiveSubs = 0;
-  let computedTotalRev = 0;
-  schools.forEach(sch => {
-    if (sch.isActive !== false) {
-      const planName = sch.subscriptionPlan || "Free";
-      const plan = plans.find((p: any) => p.name === planName);
-      if (plan && plan.name !== "Free") {
-        computedActiveSubs++;
-        computedTotalRev += Number(plan.amount ?? plan.price ?? 0);
-      }
-    }
-  });
-
-  const activeSubscriptions = overviewData?.totalSubscribers ?? computedActiveSubs;
-  const totalRevenue = overviewData?.totalRevenue ?? computedTotalRev;
-  const platformGrowth = s?.platformGrowth || t("sao.live");
 
   // Data Reconciliation: If count > 0 but list is empty, we flag it as "Syncing"
   const isSyncingSchools = reportedTotalSchools > 0 && schools.length === 0;
   const displayTotalSchools = isSyncingSchools ? "0" : String(reportedTotalSchools);
-
-  const planCounts = schools.reduce((acc: any, school: any) => {
-    const plan = school.subscriptionPlan || 'Free';
-    acc[plan] = (acc[plan] || 0) + 1;
-    return acc;
-  }, {});
 
   return (
     <div className="relative min-h-[80vh] w-full text-gray-900 pb-12">
@@ -317,6 +286,8 @@ export default function SuperAdminDashboard() {
             </Link>
           </div>
         </div>
+
+        <LiveSubscriptionsNotice />
 
         {/* Bento Grid Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6">
@@ -403,7 +374,6 @@ export default function SuperAdminDashboard() {
                     <th className="pb-2 pl-4 font-black text-[10px] uppercase tracking-[0.25em]">{t("sao.th_identity")}</th>
                     <th className="pb-2 font-black text-[10px] uppercase tracking-[0.25em] px-4">{t("sao.th_owner")}</th>
                     <th className="pb-2 font-black text-[10px] uppercase tracking-[0.25em] px-4">{t("sao.th_usage")}</th>
-                    <th className="pb-2 font-black text-[10px] uppercase tracking-[0.25em] px-4">{t("sao.th_plan")}</th>
                     <th className="pb-2 font-black text-[10px] uppercase tracking-[0.25em] pr-4 text-right">{t("sao.th_status")}</th>
                   </tr>
                 </thead>
@@ -456,16 +426,6 @@ export default function SuperAdminDashboard() {
                           </div>
                         </td>
 
-                        {/* Service Plan */}
-                        <td className="py-4 px-4 border-y border-gray-100/50 group-hover:border-[#053d26]/20 transition-colors bg-clip-padding">
-                          <span className={`inline-flex items-center px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm border ${school.subscriptionPlan === 'Premium' ? 'bg-gradient-to-r from-purple-50 to-indigo-50 text-purple-700 border-purple-200' :
-                              school.subscriptionPlan === 'Plus' ? 'bg-gradient-to-r from-blue-50 to-cyan-50 text-blue-700 border-blue-200' :
-                                'bg-gray-50 text-gray-600 border-gray-200'
-                            }`}>
-                            {school.subscriptionPlan || 'Free'}
-                          </span>
-                        </td>
-
                         {/* Node Status */}
                         <td className="py-4 pl-4 pr-6 rounded-r-2xl border-y border-r border-gray-100/50 group-hover:border-[#053d26]/20 transition-colors text-right bg-clip-padding">
                           <div className="flex items-center justify-end gap-5">
@@ -494,7 +454,7 @@ export default function SuperAdminDashboard() {
                     );
                   }) : reportedTotalSchools > 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-24 text-center bg-white/50 rounded-2xl">
+                      <td colSpan={4} className="py-24 text-center bg-white/50 rounded-2xl">
                         <div className="flex flex-col items-center gap-5">
                           <div className="relative">
                             <div className="h-16 w-16 rounded-full border-4 border-gray-100 border-t-[#053d26] animate-spin"></div>
@@ -509,7 +469,7 @@ export default function SuperAdminDashboard() {
                     </tr>
                   ) : (
                     <tr>
-                      <td colSpan={5} className="py-24 text-center bg-white/50 rounded-2xl">
+                      <td colSpan={4} className="py-24 text-center bg-white/50 rounded-2xl">
                         <div className="flex flex-col items-center gap-4 opacity-40">
                           <School className="h-16 w-16 text-gray-400" />
                           <div className="space-y-1">

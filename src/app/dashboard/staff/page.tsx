@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { UserPlus, X, Loader2, Users, MoreVertical, Sparkles, AlertCircle, Download } from 'lucide-react';
-import { staffApi, Staff, CreateStaffRequest, UpdateStaffRequest, bursarApi, attendanceOfficerApi, staffAttendanceApi } from '@/lib/api';
-import { saveBlob } from '@/components/staff-attendance/status';
+import { UserPlus, X, Loader2, Users, MoreVertical, Sparkles, AlertCircle, CreditCard } from 'lucide-react';
+import { staffApi, Staff, CreateStaffRequest, UpdateStaffRequest, bursarApi, attendanceOfficerApi, staffAttendanceApi, idCardApi } from '@/lib/api';
+import { AdminIdCardModal } from '@/components/shared/IdCardPreview';
 
 import toast from 'react-hot-toast';
 import { useLanguage } from "@/components/LanguageProvider";
@@ -36,18 +36,7 @@ export default function StaffDirectory() {
   const [deleteModal, setDeleteModal] = useState<{isOpen: boolean, staffId: string | null}>({isOpen: false, staffId: null});
 
   const [activeStaff, setActiveStaff] = useState<Staff | null>(null);
-  const [downloadingCardId, setDownloadingCardId] = useState<string | null>(null);
-
-  const downloadIdCard = async (member: Staff) => {
-    setDownloadingCardId(member.id);
-    try {
-      saveBlob(await staffAttendanceApi.downloadIdCardPdf(member.id), `staff_id_card_${member.staffNumber || member.id}.pdf`);
-    } catch {
-      toast.error(t("satt.card_failed"));
-    } finally {
-      setDownloadingCardId(null);
-    }
-  };
+  const [cardFor, setCardFor] = useState<Staff | null>(null);
 
   const fetchStaffs = useCallback(async () => {
     setIsLoading(true);
@@ -283,11 +272,10 @@ export default function StaffDirectory() {
                 </div>
                 <div className="flex items-center gap-2">
                 <button
-                  onClick={() => downloadIdCard(s)}
-                  disabled={downloadingCardId === s.id}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#053d26] bg-[#053d26]/5 hover:bg-[#053d26]/10 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60"
+                  onClick={() => setCardFor(s)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#053d26] bg-[#053d26]/5 hover:bg-[#053d26]/10 px-3 py-1.5 rounded-lg transition-colors"
                 >
-                  {downloadingCardId === s.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                  <CreditCard className="w-3.5 h-3.5" />
                   {t("satt.id_card")}
                 </button>
                 <button
@@ -435,6 +423,15 @@ export default function StaffDirectory() {
             </div>
           </div>
         </div>
+      )}
+      {cardFor && (
+        <AdminIdCardModal
+          title={cardFor.fullName}
+          loadPreview={() => idCardApi.staffPreview(cardFor.id)}
+          downloadPdf={() => staffAttendanceApi.downloadIdCardPdf(cardFor.id)}
+          fileName={`staff_id_card_${cardFor.staffNumber || cardFor.id}.pdf`}
+          onClose={() => setCardFor(null)}
+        />
       )}
     </div>
   );

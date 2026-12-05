@@ -279,7 +279,7 @@ function FacultyAttendanceInner() {
                 handleMark(sId, 'Present');
                 
                 // Fire the new backend API endpoint for immediate QR scanning
-                attendanceApi.scanIdCard(student.admissionNumber || sId, date, 'Present', 'Scanned via QR Code')
+                attendanceApi.scanIdCard(student.admissionNumber || sId, date, 'Present', 'Scanned via QR Code', undefined, decodedText)
                   .then((result) => {
                     const name = student.fullName || student.name;
                     // Schools with check-out enabled check students in on the first scan and out on the next

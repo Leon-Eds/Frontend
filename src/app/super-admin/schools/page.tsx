@@ -27,7 +27,6 @@ import { useLanguage, interpolate } from "@/components/LanguageProvider";
 export default function SchoolsManagement() {
   const { t, tv } = useLanguage();
   const [schools, setSchools] = useState<any[]>([]);
-  const [plans, setPlans] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -36,9 +35,6 @@ export default function SchoolsManagement() {
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedSchool, setSelectedSchool] = useState<any>(null);
   
-  const [selectedPlanId, setSelectedPlanId] = useState("");
-  const [durationMonths, setDurationMonths] = useState("1");
-  const [isUpgrading, setIsUpgrading] = useState(false);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [newAdminPassword, setNewAdminPassword] = useState("");
@@ -92,14 +88,6 @@ export default function SchoolsManagement() {
       });
       
       setSchools(schoolsWithCounts);
-      
-      try {
-        const { schoolApi } = await import('@/lib/api');
-        const plansData = await schoolApi.getPlans();
-        setPlans((plansData as any)?.data || plansData || []);
-      } catch (err) {
-        console.error("Failed to fetch plans", err);
-      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "sas.load_failed");
     } finally {
@@ -159,30 +147,8 @@ export default function SchoolsManagement() {
 
   const handleOpenSettingsModal = (school: any) => {
     setSelectedSchool(school);
-    setSelectedPlanId("");
-    setDurationMonths("1");
     setActiveTab("overview");
     setIsSettingsModalOpen(true);
-  };
-
-  const handleManualUpgrade = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedSchool || !selectedPlanId || !durationMonths) {
-      toast.error(t("sas.fill_all"));
-      return;
-    }
-    setIsUpgrading(true);
-    try {
-      const { paymentApi } = await import('@/lib/api');
-      await paymentApi.manualUpgrade(selectedSchool.id, selectedPlanId, parseInt(durationMonths));
-      toast.success(t("sas.upgraded"));
-      setIsSettingsModalOpen(false);
-      fetchSchools();
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t("sas.upgrade_failed"));
-    } finally {
-      setIsUpgrading(false);
-    }
   };
 
   const handleResetPassword = async () => {
@@ -242,8 +208,7 @@ export default function SchoolsManagement() {
       (s.name || '').toLowerCase().includes(term) ||
       (s.email || '').toLowerCase().includes(term) ||
       (s.adminName || '').toLowerCase().includes(term) ||
-      (s.id || s._id || '').toLowerCase().includes(term) ||
-      (s.subscriptionPlan || 'Free').toLowerCase().includes(term)
+      (s.id || s._id || '').toLowerCase().includes(term)
     );
   });
 
@@ -308,7 +273,6 @@ export default function SchoolsManagement() {
                 <tr className="bg-gray-50/50 border-b border-gray-100">
                   <th className="py-5 px-8 font-bold text-gray-400 text-xs uppercase tracking-wider">{t("sas.th_institution")}</th>
                   <th className="py-5 px-4 font-bold text-gray-400 text-xs uppercase tracking-wider">{t("sas.th_contact")}</th>
-                  <th className="py-5 px-4 font-bold text-gray-400 text-xs uppercase tracking-wider">{t("sas.th_plan")}</th>
                   <th className="py-5 px-4 font-bold text-gray-400 text-xs uppercase tracking-wider">{t("sas.th_users")}</th>
                   <th className="py-5 px-8 font-bold text-gray-400 text-xs uppercase tracking-wider text-right">{t("common.actions")}</th>
                 </tr>
@@ -358,24 +322,6 @@ export default function SchoolsManagement() {
                       </div>
                     </td>
                     <td className="py-6 px-4">
-                      <div className="space-y-1">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider ${
-                          school.subscriptionPlan === 'Premium' 
-                            ? 'bg-purple-100 text-purple-700' 
-                            : school.subscriptionPlan === 'Plus'
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-gray-100 text-gray-600'
-                        }`}>
-                          {school.subscriptionPlan || 'Free'}
-                        </span>
-                        <div className="text-xs text-gray-400">Next renewal: {
-                          school.subscriptionExpiry ? formatDate(school.subscriptionExpiry) : 
-                          school.createdAt ? formatDate(new Date(new Date(school.createdAt).setMonth(new Date(school.createdAt).getMonth() + 1)).toISOString()) : 'N/A'
-                        }</div>
-                      </div>
-                    </td>
-
-                    <td className="py-6 px-4">
                       <div className="flex items-center gap-4">
                         <div className="text-xs">
                           <span className="font-bold text-gray-900">
@@ -416,7 +362,7 @@ export default function SchoolsManagement() {
                   </tr>
                 )}) : (
                   <tr>
-                    <td colSpan={5} className="py-20 text-center">
+                    <td colSpan={4} className="py-20 text-center">
                       <div className="flex flex-col items-center gap-2">
                         <SchoolIcon className="h-12 w-12 text-gray-200" />
                         <p className="text-gray-500 font-medium">{t("sas.empty")}</p>
@@ -496,16 +442,12 @@ export default function SchoolsManagement() {
                 >
                   <Building2 className="h-4 w-4" /> {t("layout.nav.overview")}
                 </button>
-                <button
-                  onClick={() => setActiveTab("billing")}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
-                    activeTab === "billing" 
-                      ? "bg-white text-[#b05e1c] shadow-sm border border-gray-200/50" 
-                      : "text-gray-500 hover:bg-gray-100/80"
-                  }`}
+                <Link
+                  href={`/super-admin/id-cards?school=${selectedSchool.id}`}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-colors text-gray-500 hover:bg-gray-100/80"
                 >
-                  <CreditCard className="h-4 w-4" /> {t("sas.tab_billing")}
-                </button>
+                  <CreditCard className="h-4 w-4" /> {t("layout.nav.id_cards")}
+                </Link>
               </nav>
             </div>
 
@@ -576,66 +518,6 @@ export default function SchoolsManagement() {
                 </div>
               )}
 
-              {activeTab === "billing" && (
-                <form onSubmit={handleManualUpgrade} className="space-y-6 flex flex-col h-full">
-                  <div className="bg-orange-50 border border-orange-100 rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-bold text-orange-800 uppercase tracking-wider mb-1">{t("sas.current_plan")}</p>
-                      <p className="text-lg font-black text-gray-900">{selectedSchool.subscriptionPlan || 'Free'}</p>
-                    </div>
-                    <div className="h-12 w-12 rounded-full bg-white flex items-center justify-center shadow-sm">
-                      <Shield className="h-6 w-6 text-orange-500" />
-                    </div>
-                  </div>
-
-                  <div className="space-y-4 flex-1">
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">{t("sas.change_plan")}</label>
-                      <select
-                        required
-                        value={selectedPlanId}
-                        onChange={(e) => setSelectedPlanId(e.target.value)}
-                        className="block w-full rounded-2xl border border-gray-200 bg-gray-50 py-3.5 px-4 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#053d26] focus:bg-white transition-colors"
-                      >
-                        <option value="">{t("sas.choose_plan")}</option>
-                        {plans.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} - ₦{(p.amount ?? p.price)?.toLocaleString() || 0}/mo
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">{t("sas.duration")}</label>
-                      <input
-                        type="number"
-                        required
-                        min="1"
-                        value={durationMonths}
-                        onChange={(e) => setDurationMonths(e.target.value)}
-                        className="block w-full rounded-2xl border border-gray-200 bg-gray-50 py-3.5 px-4 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#053d26] focus:bg-white transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="pt-6 mt-auto">
-                    <button
-                      type="submit"
-                      disabled={isUpgrading}
-                      className="w-full py-3.5 rounded-xl font-bold text-white bg-[#b05e1c] hover:bg-[#965017] transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
-                    >
-                      {isUpgrading ? (
-                        <>
-                          <Loader2 className="h-5 w-5 animate-spin" /> {t("acr.processing")}
-                        </>
-                      ) : (
-                        t("sas.override")
-                      )}
-                    </button>
-                  </div>
-                </form>
-              )}
             </div>
           </div>
         </div>

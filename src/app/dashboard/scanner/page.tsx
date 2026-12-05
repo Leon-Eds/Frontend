@@ -46,7 +46,8 @@ const isStaffNumber = (value: string) => /^STF-\d+$/i.test(value.trim());
 
 /**
  * Student cards encode JSON with an admissionNumber; older cards hold the number as plain text.
- * Staff cards encode JSON with type "staff" and a staffNumber.
+ * Staff cards encode JSON with type "staff" and a staffNumber. Newer cards also carry a signature
+ * that the server checks, so the raw text is sent along with the number.
  */
 function readCard(decodedText: string): CardRead {
   try {
@@ -90,18 +91,19 @@ export default function AttendanceScannerPage() {
     try { localStorage.setItem(MODE_STORAGE_KEY, next); } catch {}
   };
 
-  const record = async (number: string, isStaff = false) => {
+  // qr is the raw text read from the card, so the server can tell genuine cards apart; absent for typed numbers
+  const record = async (number: string, isStaff = false, qr?: string) => {
     setIsSubmitting(true);
     const entry: ScanEntry = { id: nextId.current++, admissionNumber: number, at: new Date() };
     try {
       if (isStaff) {
-        const result = await staffAttendanceApi.scan(number, todayLocal(), mode);
+        const result = await staffAttendanceApi.scan(number, todayLocal(), mode, qr);
         entry.studentName = result?.staffName;
         entry.event = result?.event;
         entry.staffRole = result?.role;
         entry.late = result?.event === "CheckIn" && result?.status === "Late";
       } else {
-        const result = await attendanceApi.scanIdCard(number, todayLocal(), "Present", "Scanned QR Code", mode);
+        const result = await attendanceApi.scanIdCard(number, todayLocal(), "Present", "Scanned QR Code", mode, qr);
         entry.studentName = result?.studentName;
         entry.event = result?.event || "Marked";
       }
@@ -123,7 +125,7 @@ export default function AttendanceScannerPage() {
       setEntries(prev => [{ id: nextId.current++, admissionNumber: "", error, at: new Date() }, ...prev].slice(0, 50));
       return;
     }
-    record(number, isStaff);
+    record(number, isStaff, decodedText);
   };
 
   // Who a scan was for, e.g. "Mrs Okafor · Staff (Teacher)"

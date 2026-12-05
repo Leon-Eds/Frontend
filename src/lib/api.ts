@@ -230,6 +230,23 @@ async function fetchFromNetwork(url: string, options: RequestInit = {}, timeoutM
   throw lastError;
 }
 
+/** Error from a file download, carrying the HTTP status so callers can tell a locked card (403) apart. */
+export class DownloadError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
+
+/** GET a file (PDF or image) with the user's auth headers; failures throw a DownloadError with the server's message. */
+async function fetchBlob(url: string, fallbackMessage: string): Promise<Blob> {
+  const res = await fetchWithTimeout(url, { headers: getAuthHeaders() });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new DownloadError(body?.message || `${fallbackMessage} (${res.status})`, res.status);
+  }
+  return res.blob();
+}
+
 async function handleResponse<T>(res: Response): Promise<T> {
   const text = await res.text().catch(() => '');
 
@@ -326,7 +343,6 @@ export interface RegisterSchoolRequest {
   password: string;
   phone?: string;
   address?: string;
-  subscriptionPlan?: SubscriptionPlan;
 }
 
 export interface RefreshTokenRequest {
@@ -683,10 +699,6 @@ export interface UpdateSchoolRequest {
   timeZone?: string;
 }
 
-export interface UpdateSchoolPlanRequest {
-  subscriptionPlan: SubscriptionPlan;
-}
-
 // Paginated response wrapper (kept for backward compat, but new backend returns arrays)
 export interface PaginatedResponse<T> {
   items: T[];
@@ -987,21 +999,9 @@ export const studentApi = {
     return handleResponse<Student[]>(res);
   },
 
-  downloadMyIdCardPdf: async (): Promise<Blob> => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/student/idcard/pdf`, {
-      headers: getAuthHeaders(),
-    });
-    if (!res.ok) throw new Error(`Failed to download ID card (${res.status})`);
-    return res.blob();
-  },
-
-  downloadIdCardPdf: async (id: string): Promise<Blob> => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/student/${id}/idcard/pdf`, {
-      headers: getAuthHeaders(),
-    });
-    if (!res.ok) throw new Error(`Failed to download ID card (${res.status})`);
-    return res.blob();
-  },
+  // Locked (403) until the card is paid for this session
+  downloadIdCardPdf: (id: string): Promise<Blob> =>
+    fetchBlob(`${API_BASE_URL}/student/${id}/idcard/pdf`, 'Failed to download ID card'),
 };
 
 // Attendance
@@ -1093,11 +1093,12 @@ export const attendanceApi = {
   
   // event says what the scan did: CheckIn / CheckOut when the school uses check-out, otherwise Marked.
   // mode forces a check-in or check-out (attendance officer buttons); omit it for automatic behaviour.
-  scanIdCard: async (admissionNumber: string, date: string, status: 'Present' | 'Absent' | 'Late', remarks?: string, mode?: 'checkIn' | 'checkOut'): Promise<ScanResult> => {
+  // qr: the raw text the camera read, so the server can check the card is genuine; omit for typed numbers
+  scanIdCard: async (admissionNumber: string, date: string, status: 'Present' | 'Absent' | 'Late', remarks?: string, mode?: 'checkIn' | 'checkOut', qr?: string): Promise<ScanResult> => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/attendance/scan`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ admissionNumber, date, status, remarks, ...(mode ? { mode } : {}) }),
+      body: JSON.stringify({ admissionNumber, date, status, remarks, ...(mode ? { mode } : {}), ...(qr !== undefined ? { qr } : {}) }),
     });
     return handleResponse<ScanResult>(res);
   },
@@ -1164,11 +1165,11 @@ const rangeQuery = (from?: string, to?: string) => {
 
 export const staffAttendanceApi = {
   // mode forces a check-in or check-out; omit it to follow the school's check-out setting
-  scan: async (staffNumber: string, date: string, mode?: 'checkIn' | 'checkOut'): Promise<StaffScanResult> => {
+  scan: async (staffNumber: string, date: string, mode?: 'checkIn' | 'checkOut', qr?: string): Promise<StaffScanResult> => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/scan`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ staffNumber, date, ...(mode ? { mode } : {}) }),
+      body: JSON.stringify({ staffNumber, date, ...(mode ? { mode } : {}), ...(qr !== undefined ? { qr } : {}) }),
     });
     return handleResponse<StaffScanResult>(res);
   },
@@ -1228,21 +1229,9 @@ export const staffAttendanceApi = {
     });
     return handleResponse(res);
   },
-  // Staff ID cards for any staff member (teachers, bursars, attendance officers)
-  downloadIdCardPdf: async (userId: string): Promise<Blob> => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/staff/${userId}/idcard/pdf`, {
-      headers: getAuthHeaders(),
-    });
-    if (!res.ok) throw new Error(`Failed to download staff ID card (${res.status})`);
-    return res.blob();
-  },
-  downloadMyIdCardPdf: async (): Promise<Blob> => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/staff-attendance/me/idcard/pdf`, {
-      headers: getAuthHeaders(),
-    });
-    if (!res.ok) throw new Error(`Failed to download staff ID card (${res.status})`);
-    return res.blob();
-  },
+  // ID cards for any staff member or school admin, by user ID; locked (403) until paid for this session
+  downloadIdCardPdf: (userId: string): Promise<Blob> =>
+    fetchBlob(`${API_BASE_URL}/staff-attendance/staff/${userId}/idcard/pdf`, 'Failed to download staff ID card'),
 };
 
 // Teachers
@@ -1341,13 +1330,9 @@ export const teacherApi = {
     });
     return handleResponse(res);
   },
-  downloadIdCardPdf: async (id: string): Promise<Blob> => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/teacher/${id}/idcard/pdf`, {
-      headers: getAuthHeaders(),
-    });
-    if (!res.ok) throw new Error(`Failed to download staff ID card (${res.status})`);
-    return res.blob();
-  },
+  // Locked (403) until the card is paid for this session
+  downloadIdCardPdf: (id: string): Promise<Blob> =>
+    fetchBlob(`${API_BASE_URL}/teacher/${id}/idcard/pdf`, 'Failed to download staff ID card'),
 };
 
 // Classes
@@ -1552,13 +1537,6 @@ export const schoolApi = {
     return result;
   },
 
-  getPlans: async () => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/school/plans`, {
-      headers: getAuthHeaders(),
-    });
-    return handleResponse(res);
-  },
-
   getById: async (id: string) => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/school/${id}`, {
       headers: getAuthHeaders(),
@@ -1577,16 +1555,6 @@ export const schoolApi = {
     return result;
   },
 
-  updatePlan: async (id: string, data: UpdateSchoolPlanRequest) => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/school/${id}/plan`, {
-      method: 'PUT',
-      headers: getAuthHeaders(),
-      body: JSON.stringify(data),
-    });
-    const result = await handleResponse(res);
-    recordActivity(`Modified subscription plan to ${data.subscriptionPlan}`, 'Platform Admin', 'VERIFIED');
-    return result;
-  },
 
   resetAdminPassword: async (id: string, newPassword?: string) => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/school/${id}/reset-admin-password`, {
@@ -2113,49 +2081,168 @@ export const announcementApi = {
   },
 };
 
-// Payment Plans
-export const paymentPlanApi = {
-  create: async (data: any) => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/payment-plans`, {
-      method: 'POST',
+// Old school subscriptions, kept only so the super admin can cancel any still live on Paystack
+export const paymentApi = {
+  getLiveSubscriptions: async (): Promise<{ count: number; schools: { id: string; name: string }[] }> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/payment/subscriptions/live`, {
       headers: getAuthHeaders(),
-      body: JSON.stringify(data),
     });
     return handleResponse(res);
   },
-  update: async (id: string, data: any) => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/payment-plans/${id}`, {
-      method: 'PUT',
+  retireSubscriptions: async (): Promise<{ cancelled: number; failed: { schoolId: string; name: string; error: string }[] }> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/payment/subscriptions/retire`, {
+      method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify(data),
     });
     return handleResponse(res);
   },
 };
 
-// Payments
-export const paymentApi = {
-  subscribe: async (planId: string, callbackUrl?: string) => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/payment/subscribe`, {
-      method: 'POST',
+export type IdCardHolderType = 'Admin' | 'Staff' | 'Student';
+
+export interface IdCardHolder {
+  type: IdCardHolderType;
+  id: string;
+  name: string;
+  folder: string; // where the card goes in the ZIP, e.g. "Students/JSS 1 A"
+  role?: string;
+  number?: string;
+  className?: string;
+  paid: boolean; // paid for this session
+}
+
+export interface IdCardOrder {
+  id: string;
+  sessionName: string;
+  type: 'Virtual' | 'Physical';
+  status: 'Pending' | 'Paid' | 'Failed';
+  printStatus: 'NotRequired' | 'ToPrint' | 'Delivered';
+  adminCount: number;
+  staffCount: number;
+  studentCount: number;
+  unitPrice: number;
+  totalAmount: number;
+  reference: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  schoolId?: string;
+  schoolName?: string;
+  seenAt?: string | null;
+}
+
+export interface IdCardSchoolSummary {
+  school: { id: string; name: string };
+  session: { id: string; name: string } | null;
+  counts: { admins: number; staff: number; students: number };
+  paid: { admins: number; staff: number; students: number };
+  access: 'on' | 'off' | 'payments';
+  orders: IdCardOrder[];
+}
+
+export interface IdCardPrices {
+  virtualCardPrice: number;
+  physicalCardPrice: number;
+}
+
+export type IdCardOrderType = IdCardOrder['type'];
+
+// What a school admin sees on the pay page
+export interface IdCardQuote {
+  session: { id: string; name: string } | null;
+  prices: { virtual: number; physical: number };
+  counts: Record<'admins' | 'staff' | 'students', { total: number; paid: number }> | null;
+  unpaidCount: number;
+  totals: { virtual: number; physical: number };
+  access: IdCardSchoolSummary['access'];
+  orders: IdCardOrder[];
+}
+
+// ID cards: watermarked previews for everyone; prices, access and bulk downloads for the super admin
+export const idCardApi = {
+  myPreview: (): Promise<Blob> => fetchBlob(`${API_BASE_URL}/id-cards/me/preview`, 'Failed to load ID card preview'),
+  studentPreview: (id: string): Promise<Blob> =>
+    fetchBlob(`${API_BASE_URL}/student/${id}/idcard/preview`, 'Failed to load ID card preview'),
+  staffPreview: (userId: string): Promise<Blob> =>
+    fetchBlob(`${API_BASE_URL}/staff-attendance/staff/${userId}/idcard/preview`, 'Failed to load ID card preview'),
+  teacherPreview: (id: string): Promise<Blob> =>
+    fetchBlob(`${API_BASE_URL}/teacher/${id}/idcard/preview`, 'Failed to load ID card preview'),
+
+  getPrices: async (): Promise<IdCardPrices> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/settings`, { headers: getAuthHeaders() });
+    return handleResponse<IdCardPrices>(res);
+  },
+  updatePrices: async (data: Partial<IdCardPrices>): Promise<IdCardPrices> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/settings`, {
+      method: 'PUT',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ planId, callbackUrl }),
+      body: JSON.stringify(data),
     });
+    return handleResponse<IdCardPrices>(res);
+  },
+  getSchool: async (schoolId: string): Promise<IdCardSchoolSummary> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/schools/${schoolId}`, { headers: getAuthHeaders() });
+    return handleResponse<IdCardSchoolSummary>(res);
+  },
+  // true: always allow downloads, false: always block, null: follow payments
+  setAccess: async (schoolId: string, override: boolean | null) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/schools/${schoolId}/access`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ override }),
+    });
+    return handleResponse<{ access: IdCardSchoolSummary['access'] }>(res);
+  },
+  getHolders: async (schoolId: string): Promise<{ school: { id: string; name: string }; holders: IdCardHolder[] }> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/schools/${schoolId}/holders`, { headers: getAuthHeaders() });
     return handleResponse(res);
   },
-  manualUpgrade: async (schoolId: string, planId: string, durationMonths: number) => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/payment/schools/${schoolId}/upgrade-manual`, {
+  // Up to 8 cards per call; PDFs come back base64-encoded
+  renderBatch: async (schoolId: string, holders: { type: IdCardHolderType; id: string }[]) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/schools/${schoolId}/batch`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ planId, durationMonths }),
+      body: JSON.stringify({ holders }),
     });
+    return handleResponse<{ cards: { type: IdCardHolderType; id: string; fileName: string; pdf: string }[]; missing: { type: IdCardHolderType; id: string }[] }>(res);
+  },
+
+  // Paid orders from every school (super admin)
+  getPaidOrders: async (): Promise<{ unseen: number; orders: IdCardOrder[] }> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/orders`, { headers: getAuthHeaders() });
     return handleResponse(res);
   },
-  getSubscriptionOverview: async () => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/subscription-logs/overview`, {
+  markOrdersSeen: async () => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/orders/seen`, { method: 'POST', headers: getAuthHeaders() });
+    return handleResponse<{ marked: number }>(res);
+  },
+  setPrintStatus: async (orderId: string, printStatus: 'ToPrint' | 'Delivered') => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/orders/${orderId}/print`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ printStatus }),
+    });
+    return handleResponse<{ printStatus: IdCardOrder['printStatus'] }>(res);
+  },
+
+  // School admin: paying for this session's cards
+  getQuote: async (): Promise<IdCardQuote> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/school`, { headers: getAuthHeaders() });
+    return handleResponse<IdCardQuote>(res);
+  },
+  createOrder: async (type: IdCardOrderType) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/school/orders`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ type }),
+    });
+    return handleResponse<{ orderId: string; reference: string; authorizationUrl: string }>(res);
+  },
+  verifyOrder: async (reference: string): Promise<IdCardOrder> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/school/orders/${encodeURIComponent(reference)}/verify`, {
+      method: 'POST',
       headers: getAuthHeaders(),
     });
-    return handleResponse(res);
+    return handleResponse<IdCardOrder>(res);
   },
 };
 
@@ -2249,13 +2336,6 @@ export const teacherPortalApi = {
       headers: getAuthHeaders(),
     });
     return handleResponse(res);
-  },
-  downloadMyIdCardPdf: async (): Promise<Blob> => {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/teacher-portal/idcard/pdf`, {
-      headers: getAuthHeaders(),
-    });
-    if (!res.ok) throw new Error(`Failed to download staff ID card (${res.status})`);
-    return res.blob();
   },
   updateSignature: async (signatureUrl: string) => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/teacher-portal/signature`, {

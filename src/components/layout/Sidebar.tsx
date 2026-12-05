@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { schoolApi, resultApi, authApi, bursarApi, sessionApi, attendanceApi, teacherPortalApi } from "@/lib/api";
+import { schoolApi, resultApi, authApi, bursarApi, sessionApi, attendanceApi, teacherPortalApi, idCardApi } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LeonEdLogoText } from "@/components/ui/LeonEdText";
 import { 
@@ -31,8 +31,6 @@ import {
   Calendar,
   Megaphone,
   UserCheck,
-  Crown,
-  Sparkles,
   CheckCircle2,
   AlertCircle
 } from "lucide-react";
@@ -57,6 +55,7 @@ const adminNavigation = [
   { name: "Admin approval", key: "layout.nav.admin_approval", href: "/dashboard/approvals", icon: FileCheck },
   { name: "Reports Hub", key: "layout.nav.reports_hub", href: "/dashboard/reports", icon: FileText },
   { name: "Broadcast hub", key: "layout.nav.broadcast_hub", href: "/dashboard/communications", icon: Megaphone },
+  { name: "ID Cards", key: "layout.nav.id_cards", href: "/dashboard/id-cards", icon: CreditCard },
 ];
 
 const facultyNavigation = [
@@ -86,7 +85,7 @@ const superAdminNavigation = [
   { name: "Platform Overview", key: "layout.nav.platform_overview", href: "/super-admin", icon: ShieldCheck },
   { name: "Manage Schools", key: "layout.nav.manage_schools", href: "/super-admin/schools", icon: School },
   { name: "Global Users", key: "layout.nav.global_users", href: "/super-admin/users", icon: Users },
-  { name: "Billing & Plans", key: "layout.nav.billing_plans", href: "/super-admin/plans", icon: CreditCard },
+  { name: "ID Cards", key: "layout.nav.id_cards", href: "/super-admin/id-cards", icon: CreditCard },
   { name: "Payment Logs", key: "layout.nav.payment_logs", href: "/super-admin/payments", icon: Banknote },
 ];
 
@@ -102,10 +101,10 @@ export default function Sidebar({ onClose }: SidebarProps) {
   const [demoRole, setDemoRole] = useState<string>("Admin");
   const [schoolName, setSchoolName] = useState<string>("LeonEd");
   const [logoUrl, setLogoUrl] = useState<string>("/logo.png");
-  const [plan, setPlan] = useState<string | null>(null);
   const [pendingApprovalsCount, setPendingApprovalsCount] = useState<number>(0);
   const [pendingFeesCount, setPendingFeesCount] = useState<number>(0);
   const [pendingRevisionsCount, setPendingRevisionsCount] = useState<number>(0);
+  const [unseenCardPaymentsCount, setUnseenCardPaymentsCount] = useState<number>(0);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -127,6 +126,12 @@ export default function Sidebar({ onClose }: SidebarProps) {
           if (typeof fCount === "number") {
             setPendingFeesCount(fCount);
           }
+        }
+
+        // Super admin: ID card payments not looked at yet
+        if (user.role?.toLowerCase() === "superadmin") {
+          const orders = await idCardApi.getPaidOrders().catch(() => null);
+          if (orders) setUnseenCardPaymentsCount(orders.unseen);
         }
 
         // Teachers: check for revision-requested classes
@@ -182,6 +187,12 @@ export default function Sidebar({ onClose }: SidebarProps) {
     return () => clearInterval(interval);
   }, []);
   useEffect(() => {
+    const clear = () => setUnseenCardPaymentsCount(0);
+    window.addEventListener("leoned_card_payments_seen", clear);
+    return () => window.removeEventListener("leoned_card_payments_seen", clear);
+  }, []);
+
+  useEffect(() => {
     const handleLogoUpdate = (e: Event) => {
       const customEvent = e as CustomEvent;
       if (customEvent.detail?.logoUrl) {
@@ -219,9 +230,6 @@ export default function Sidebar({ onClose }: SidebarProps) {
           if (sId && normalizedRole !== "superadmin") {
             schoolApi.getById(sId).then((school: any) => {
               let updated = false;
-              if (school && school.subscriptionPlan) {
-                setPlan(school.subscriptionPlan);
-              }
               if (school && school.logoUrl) {
                 setLogoUrl(school.logoUrl);
                 user.logoUrl = school.logoUrl;
@@ -319,20 +327,6 @@ export default function Sidebar({ onClose }: SidebarProps) {
               <p className="text-[10px] uppercase tracking-wider text-green-200 mt-0.5">
                 {t("layout.super_admin")}
               </p>
-            ) : role !== "student" && role !== "parent" && role !== "teacher" && role !== "faculty" && plan ? (
-              <div className={`mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
-                plan.toLowerCase() === 'gold' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' :
-                plan.toLowerCase() === 'silver' ? 'bg-gray-300/20 text-gray-300 border border-gray-400/30 shadow-[0_0_8px_rgba(209,213,219,0.15)]' :
-                plan.toLowerCase() === 'platinum' || plan.toLowerCase() === 'pro' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30 shadow-[0_0_8px_rgba(59,130,246,0.15)]' :
-                'bg-white/10 text-green-200 border border-white/10'
-              }`}>
-                {plan.toLowerCase() === 'gold' || plan.toLowerCase() === 'platinum' || plan.toLowerCase() === 'pro' ? (
-                  <Crown className="w-2.5 h-2.5" />
-                ) : (
-                  <Sparkles className="w-2.5 h-2.5" />
-                )}
-                <span>{t("layout.plan", { plan })}</span>
-              </div>
             ) : null}
           </div>
         </Link>
@@ -380,6 +374,11 @@ export default function Sidebar({ onClose }: SidebarProps) {
                   {pendingFeesCount}
                 </span>
               )}
+              {item.href === "/super-admin/id-cards" && unseenCardPaymentsCount > 0 && (
+                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.6)] ${isActive ? "bg-white text-[#095838] shadow-white/60" : "bg-red-500 text-white"}`}>
+                  {unseenCardPaymentsCount}
+                </span>
+              )}
               {item.href === "/dashboard/faculty/revisions" && pendingRevisionsCount > 0 && (
                 <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full animate-pulse shadow-[0_0_10px_rgba(245,158,11,0.6)] ${isActive ? "bg-white text-[#095838] shadow-white/60" : "bg-amber-500 text-white"}`}>
                   {pendingRevisionsCount}
@@ -401,20 +400,6 @@ export default function Sidebar({ onClose }: SidebarProps) {
           >
             <School className="h-5 w-5" />
             {t("layout.register_new_school")}
-          </Link>
-        </div>
-      )}
-
-      {/* Upgrade CTA card for Free tier schools */}
-      {role !== "superadmin" && role !== "teacher" && role !== "faculty" && role !== "student" && role !== "parent" && role !== "guardian" && role !== "attendanceofficer" && plan === "Free" && (
-        <div className="mx-4 mb-4 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 text-center shrink-0">
-          <p className="text-xs text-amber-200 font-bold mb-2">{t("layout.free_plan_msg")}</p>
-          <Link
-            href="/dashboard/settings/billing"
-            onClick={handleNavClick}
-            className="block w-full py-2 bg-[#b05e1c] hover:bg-[#965017] text-white font-bold text-xs rounded-xl transition-colors shadow-sm"
-          >
-            {t("layout.upgrade_plan")}
           </Link>
         </div>
       )}

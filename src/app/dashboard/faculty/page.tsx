@@ -4,7 +4,8 @@ import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { UserPlus, X, Loader2, AlertCircle, Calendar, BookOpen, Clock, Users, ArrowRight, ArrowLeft, CheckCircle2, ChevronRight, Award, TrendingUp, Plus, ClipboardList, CheckSquare, FileText, Sparkles, BookText, Megaphone, MoreVertical, Wallet, ShieldAlert, CreditCard } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { teacherApi, Teacher, CreateTeacherRequest, UpdateTeacherRequest, classApi, subjectApi, dashboardApi, announcementApi, teacherPortalApi, attendanceApi, bursarApi, resultApi, sessionApi } from '@/lib/api';
+import { teacherApi, Teacher, CreateTeacherRequest, UpdateTeacherRequest, classApi, subjectApi, dashboardApi, announcementApi, teacherPortalApi, attendanceApi, bursarApi, resultApi, sessionApi, idCardApi } from '@/lib/api';
+import { AdminIdCardModal } from '@/components/shared/IdCardPreview';
 import toast from 'react-hot-toast';
 import { useAnnouncementsRefresh } from "@/hooks/useAnnouncementsRefresh";
 import TeacherMessages from '@/components/faculty/TeacherMessages';
@@ -43,6 +44,7 @@ export function FacultyDirectory() {
   const [classesList, setClassesList] = useState<any[]>([]);
   const [subjectsList, setSubjectsList] = useState<any[]>([]);
   const [activeTeacher, setActiveTeacher] = useState<Teacher | null>(null);
+  const [cardTeacher, setCardTeacher] = useState<Teacher | null>(null);
 
   useEffect(() => {
     // Fetch classes and subjects for assignment
@@ -929,26 +931,10 @@ export function FacultyDirectory() {
             {/* Actions Footer */}
             <div className="p-6 border-t border-gray-100 bg-gray-50 shrink-0 space-y-3">
                <button
-                  onClick={async () => {
-                    try {
-                      const blob = await teacherApi.downloadIdCardPdf(activeTeacher.id);
-                      const url = window.URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = `Staff-ID-${activeTeacher.staffNumber || activeTeacher.fullName}.pdf`;
-                      document.body.appendChild(a);
-                      a.click();
-                      a.remove();
-                      window.URL.revokeObjectURL(url);
-                      // A number is assigned the first time a card is made, so refresh to show it
-                      if (!activeTeacher.staffNumber) await fetchTeachers();
-                    } catch (err) {
-                      toast.error(err instanceof Error ? err.message : t("fac.id_failed"));
-                    }
-                  }}
+                  onClick={() => setCardTeacher(activeTeacher)}
                   className="w-full py-3.5 rounded-xl font-bold bg-white text-[#053d26] hover:bg-green-50 border border-[#053d26]/20 shadow-sm transition-all flex items-center justify-center gap-2"
                 >
-                  <CreditCard className="w-4 h-4" /> {t("fac.download_id")}
+                  <CreditCard className="w-4 h-4" /> {t("satt.id_card")}
                 </button>
                <button
                   onClick={async () => {
@@ -974,6 +960,19 @@ export function FacultyDirectory() {
             </div>
           </div>
         </div>
+      )}
+      {cardTeacher && (
+        <AdminIdCardModal
+          title={cardTeacher.fullName}
+          loadPreview={() => idCardApi.teacherPreview(cardTeacher.id)}
+          downloadPdf={() => teacherApi.downloadIdCardPdf(cardTeacher.id)}
+          fileName={`staff_id_card_${cardTeacher.staffNumber || cardTeacher.id}.pdf`}
+          onClose={() => {
+            setCardTeacher(null);
+            // A staff number is given the first time a card is made, so refresh to show it
+            if (!cardTeacher.staffNumber) fetchTeachers();
+          }}
+        />
       )}
     </div>
   );
