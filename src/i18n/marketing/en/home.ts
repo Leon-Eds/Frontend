@@ -277,7 +277,7 @@ export const home = {
   "mk.homeFaq.q4": "How is our school's data protected?",
   "mk.homeFaq.a4": "Data is encrypted in transit with TLS 1.3, and sensitive academic and financial records are encrypted at rest with AES-256. All administrative actions are recorded in audit logs. See our <privacy>Privacy Policy</privacy>.",
   "mk.homeFaq.q5": "Who owns our data?",
-  "mk.homeFaq.a5": "Your institution keeps full ownership of its data. If a subscription ends, you have a 30-day window to export all of your records.",
+  "mk.homeFaq.a5": "Your institution keeps full ownership of its data. If your school closes its LeonEd account, you have a 30-day window to export all of your records.",
   "mk.homeFaq.q6": "Does it work on phones and slow internet?",
   "mk.homeFaq.a6": "Yes. LeonEd is designed for mobile use and low-bandwidth environments, so parents and staff can log in from anywhere.",
   "mk.homeFaq.q7": "How do we get help if something goes wrong?",

@@ -85,7 +85,7 @@ export const help = {
   "mk.support.q3": "How do I report a bug or request a feature?",
   "mk.support.a3": "Email admin@leoned.ng with as much detail as you can: what you were doing, what you expected, what happened, and screenshots if possible.",
   "mk.support.q4": "How can our school export its data?",
-  "mk.support.a4": "Your institution owns its data. If your subscription ends, you have a 30-day window to export all records. Contact support to arrange an export.",
+  "mk.support.a4": "Your institution owns its data. If your school closes its LeonEd account, you have a 30-day window to export all records. Contact support to arrange an export.",
   "mk.support.q5": "How do we register a new school?",
   "mk.support.a5": "Use the <register>Register Your School</register> page, or <contact>contact sales</contact> for a guided walkthrough first.",
 

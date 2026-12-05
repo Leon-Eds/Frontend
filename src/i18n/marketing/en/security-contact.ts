@@ -16,7 +16,7 @@ export const securityContact = {
   "mk.security.c4": "Role-based access",
   "mk.security.c4d": "Access to individual student data is restricted to authorized school personnel, with tiered permissions per role and campus.",
   "mk.security.c5": "You own your data",
-  "mk.security.c5d": "Institutions keep full ownership. If a subscription ends, you have 30 days to export every record.",
+  "mk.security.c5d": "Institutions keep full ownership. If a school closes its LeonEd account, it has 30 days to export every record.",
   "mk.security.c5s": "30-day export",
   "mk.security.c6": "Monitored around the clock",
   "mk.security.c6d": "API and database clusters are monitored in real time, backed by 24/7 technical assistance.",
