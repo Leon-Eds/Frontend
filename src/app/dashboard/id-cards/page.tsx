@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { AlertCircle, Briefcase, CheckCircle2, CreditCard, GraduationCap, Loader2, Printer, ShieldCheck, Smartphone } from "lucide-react";
-import { idCardApi, formatDate, IdCardOrder, IdCardOrderType, IdCardQuote } from "@/lib/api";
+import { idCardApi, formatDate, IdCardHolderType, IdCardOrder, IdCardOrderType, IdCardQuote } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
 
 const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
@@ -56,6 +56,8 @@ function PayForIdCards() {
   const [error, setError] = useState("");
   const [type, setType] = useState<IdCardOrderType>("Virtual");
   const [paying, setPaying] = useState(false);
+  // Groups to pay for; null until the admin changes it, meaning every group with unpaid cards
+  const [chosen, setChosen] = useState<Set<IdCardHolderType> | null>(null);
   const [verified, setVerified] = useState<Verified | null>(null);
   const reference = useRef(searchParams.get("reference") || searchParams.get("trxref") || "");
   const latestLoad = useRef(0);
@@ -93,8 +95,8 @@ function PayForIdCards() {
   const pay = async () => {
     setPaying(true);
     try {
-      const { authorizationUrl } = await idCardApi.createOrder(type);
-      window.location.href = authorizationUrl;
+      const { authorizationUrl } = await idCardApi.createOrder(type, [...selected]);
+      window.location.assign(authorizationUrl);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err));
       setPaying(false);
@@ -112,11 +114,19 @@ function PayForIdCards() {
   const price = quote ? (type === "Physical" ? quote.prices.physical : quote.prices.virtual) : 0;
   const groups = quote?.counts
     ? [
-        { label: t("idca.admins"), icon: ShieldCheck, ...quote.counts.admins },
-        { label: t("idca.staff"), icon: Briefcase, ...quote.counts.staff },
-        { label: t("idca.students"), icon: GraduationCap, ...quote.counts.students },
+        { key: "Admin" as const, label: t("idca.admins"), icon: ShieldCheck, ...quote.counts.admins },
+        { key: "Staff" as const, label: t("idp.staff"), icon: Briefcase, ...quote.counts.staff },
+        { key: "Student" as const, label: t("idca.students"), icon: GraduationCap, ...quote.counts.students },
       ]
     : [];
+  const selected = chosen ?? new Set(groups.filter((g) => g.total > g.paid).map((g) => g.key));
+  const toggle = (key: IdCardHolderType) => {
+    const next = new Set(selected);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setChosen(next);
+  };
+  const toPay = groups.reduce((n, g) => n + (selected.has(g.key) ? g.total - g.paid : 0), 0);
   const types: { value: IdCardOrderType; label: string; hint: string; icon: typeof Smartphone; price: number }[] = quote
     ? [
         { value: "Virtual", label: t("idca.virtual"), hint: t("idp.virtual_d"), icon: Smartphone, price: quote.prices.virtual },
@@ -183,7 +193,8 @@ function PayForIdCards() {
           </section>
 
           <section className="rounded-[2rem] border border-gray-100 bg-white p-6 sm:p-8 shadow-sm">
-            <h2 className="mb-4 text-lg font-bold text-gray-900">{t("idp.summary")}</h2>
+            <h2 className="text-lg font-bold text-gray-900">{t("idp.summary")}</h2>
+            <p className="mb-4 text-sm text-gray-500">{t("idp.choose_groups")}</p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead className="text-xs uppercase tracking-wider text-gray-400">
@@ -196,29 +207,40 @@ function PayForIdCards() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {groups.map(({ label, icon: Icon, total, paid }) => (
-                    <tr key={label}>
-                      <td className="py-3 pr-4 font-bold text-gray-900">
-                        <span className="flex items-center gap-2">
-                          <Icon className="h-4 w-4 text-[#053d26]" /> {label}
-                        </span>
-                      </td>
-                      <td className="py-3 pr-4 text-right">{total.toLocaleString()}</td>
-                      <td className="py-3 pr-4 text-right text-gray-500">{paid.toLocaleString()}</td>
-                      <td className="py-3 pr-4 text-right">
-                        {(total - paid).toLocaleString()} × {naira(price)}
-                      </td>
-                      <td className="py-3 text-right font-bold">{naira((total - paid) * price)}</td>
-                    </tr>
-                  ))}
+                  {groups.map(({ key, label, icon: Icon, total, paid }) => {
+                    const unpaid = total - paid;
+                    const on = selected.has(key) && unpaid > 0;
+                    return (
+                      <tr key={key} className={on ? "" : "text-gray-400"}>
+                        <td className="py-3 pr-4">
+                          <label className={`flex items-center gap-3 font-bold ${unpaid > 0 ? "cursor-pointer" : ""} ${on ? "text-gray-900" : ""}`}>
+                            <input
+                              type="checkbox"
+                              checked={on}
+                              disabled={unpaid === 0}
+                              onChange={() => toggle(key)}
+                              className="h-4 w-4 accent-[#053d26]"
+                            />
+                            <Icon className={`h-4 w-4 ${on ? "text-[#053d26]" : ""}`} /> {label}
+                          </label>
+                        </td>
+                        <td className="py-3 pr-4 text-right">{total.toLocaleString()}</td>
+                        <td className="py-3 pr-4 text-right">{paid.toLocaleString()}</td>
+                        <td className="py-3 pr-4 text-right">
+                          {on ? `${unpaid.toLocaleString()} × ${naira(price)}` : unpaid === 0 ? t("idp.group_paid") : t("idp.not_selected")}
+                        </td>
+                        <td className="py-3 text-right font-bold">{naira(on ? unpaid * price : 0)}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
                 <tfoot>
                   <tr className="border-t-2 border-gray-200">
                     <td className="pt-4 pr-4 font-bold text-gray-900" colSpan={3}>
                       {t("idp.total")}
                     </td>
-                    <td className="pt-4 pr-4 text-right font-bold">{quote.unpaidCount.toLocaleString()}</td>
-                    <td className="pt-4 text-right text-xl font-black text-[#053d26]">{naira(quote.unpaidCount * price)}</td>
+                    <td className="pt-4 pr-4 text-right font-bold">{toPay.toLocaleString()}</td>
+                    <td className="pt-4 text-right text-xl font-black text-[#053d26]">{naira(toPay * price)}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -233,11 +255,11 @@ function PayForIdCards() {
                 <p className="text-xs text-gray-500 max-w-md">{t("idp.pay_note")}</p>
                 <button
                   onClick={pay}
-                  disabled={paying || price <= 0}
+                  disabled={paying || price <= 0 || toPay === 0}
                   className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#053d26] px-6 py-3 text-sm font-bold text-white hover:bg-[#042c1b] disabled:opacity-60"
                 >
                   {paying && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {t("idp.pay", { amount: naira(quote.unpaidCount * price) })}
+                  {toPay === 0 ? t("idp.pick_group") : t("idp.pay", { amount: naira(toPay * price) })}
                 </button>
               </div>
             )}

@@ -2229,11 +2229,11 @@ export const idCardApi = {
     const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/school`, { headers: getAuthHeaders() });
     return handleResponse<IdCardQuote>(res);
   },
-  createOrder: async (type: IdCardOrderType) => {
+  createOrder: async (type: IdCardOrderType, groups: IdCardHolderType[]) => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/id-cards/school/orders`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ type }),
+      body: JSON.stringify({ type, groups }),
     });
     return handleResponse<{ orderId: string; reference: string; authorizationUrl: string }>(res);
   },
