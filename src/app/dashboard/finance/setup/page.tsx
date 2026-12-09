@@ -2,15 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { feeStructureApi, FeeStructure, classApi } from "@/lib/api";
-import { Plus, Edit, Trash2, Save, X, Settings2, ArrowLeft } from "lucide-react";
+import { Plus, Edit, Trash2, Save, X, Settings2, Banknote } from "lucide-react";
 import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function FeeStructureSetup() {
   const { t } = useLanguage();
-  const router = useRouter();
   const [structures, setStructures] = useState<FeeStructure[]>([]);
   const [loading, setLoading] = useState(true);
   const [availableLevels, setAvailableLevels] = useState<string[]>([]);
@@ -158,27 +157,23 @@ export default function FeeStructureSetup() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-500 pb-12">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={() => router.push('/dashboard/finance')}
-            className="p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors shrink-0"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <h1 className="text-3xl font-bold text-[#053d26]">{t("fs.title")}</h1>
-            <p className="text-gray-600 text-sm mt-1">{t("fs.subtitle")}</p>
-          </div>
-        </div>
-        <button 
-          onClick={() => openModal()}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors shadow-sm"
-        >
-          <Plus className="h-4 w-4" />
-          {t("fs.add")}
-        </button>
-      </div>
+      <PageHeader
+        icon={Banknote}
+        title={t("fs.title")}
+        subtitle={t("fs.subtitle")}
+        back={{ label: t("msg.back"), href: "/dashboard/finance" }}
+        actions={
+          <>
+            <button 
+              onClick={() => openModal()}
+              className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-[#053d26] hover:bg-green-50 font-bold transition-colors shadow-sm"
+            >
+              <Plus className="h-4 w-4" />
+              {t("fs.add")}
+            </button>
+          </>
+        }
+      />
 
       {!loading && legacyData && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

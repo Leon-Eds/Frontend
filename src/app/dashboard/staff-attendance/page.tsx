@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  ArrowLeft,
   CalendarOff,
   ChevronLeft,
   ChevronRight,
@@ -15,6 +14,7 @@ import {
   Search,
   Trash2,
   X,
+  UserCheck
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { staffAttendanceApi, idCardApi, StaffRegister, StaffAttendanceStatus, SchoolDayOff, StaffMember } from "@/lib/api";
@@ -22,6 +22,7 @@ import { useLanguage, localeFor } from "@/components/LanguageProvider";
 import StaffAttendanceHistory from "@/components/staff-attendance/StaffAttendanceHistory";
 import { AdminIdCardModal } from "@/components/shared/IdCardPreview";
 import { staffStatusStyle, localDateStr, shiftDate, formatTime, formatDay } from "@/components/staff-attendance/status";
+import PageHeader from "@/components/layout/PageHeader";
 
 const MARKABLE: StaffAttendanceStatus[] = ["Present", "Late", "Absent", "Excused"];
 const ROLE_FILTERS = ["All", "Teacher", "Bursar", "AttendanceOfficer"] as const;
@@ -146,42 +147,43 @@ export default function StaffAttendancePage() {
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-6 pb-12">
-      <Link href="/dashboard/faculty" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#053d26] hover:underline">
-        <ArrowLeft className="h-4 w-4" /> {t("layout.nav.teachers")}
-      </Link>
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-[#053d26]">{t("satt.nav")}</h1>
-          <p className="text-gray-600 text-sm mt-1">{t("satt.subtitle")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center rounded-full border border-gray-200 bg-white">
-            <button onClick={() => setDate(shiftDate(date, -1))} aria-label={t("satt.prev_day")} className="p-2.5 text-gray-600 hover:text-gray-900">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <label htmlFor="register-date" className="sr-only">{t("satt.date")}</label>
-            <input
-              id="register-date"
-              type="date"
-              value={date}
-              onChange={(e) => e.target.value && setDate(e.target.value)}
-              className="bg-transparent text-sm font-semibold text-gray-900 focus:outline-none"
-            />
-            <button onClick={() => setDate(shiftDate(date, 1))} aria-label={t("satt.next_day")} className="p-2.5 text-gray-600 hover:text-gray-900">
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-          {isLoading && register && <Loader2 className="h-4 w-4 animate-spin text-gray-400" />}
-          {!isToday && (
-            <button onClick={() => setDate(localDateStr())} className="px-4 py-2.5 rounded-full border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">
-              {t("satt.today")}
-            </button>
-          )}
-          <Link href="/dashboard/scanner" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#053d26] text-white text-sm font-bold hover:bg-[#042c1b]">
-            <QrCode className="h-4 w-4" /> {t("satt.open_scanner")}
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        icon={UserCheck}
+        title={t("satt.nav")}
+        subtitle={t("satt.subtitle")}
+        back={{ label: t("layout.nav.teachers"), href: "/dashboard/faculty" }}
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center rounded-full border border-gray-200 bg-white">
+                <button onClick={() => setDate(shiftDate(date, -1))} aria-label={t("satt.prev_day")} className="p-2.5 text-gray-600 hover:text-gray-900">
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <label htmlFor="register-date" className="sr-only">{t("satt.date")}</label>
+                <input
+                  id="register-date"
+                  type="date"
+                  value={date}
+                  onChange={(e) => e.target.value && setDate(e.target.value)}
+                  className="bg-transparent text-sm font-semibold text-gray-900 focus:outline-none"
+                />
+                <button onClick={() => setDate(shiftDate(date, 1))} aria-label={t("satt.next_day")} className="p-2.5 text-gray-600 hover:text-gray-900">
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+              {isLoading && register && <Loader2 className="h-4 w-4 animate-spin text-gray-400" />}
+              {!isToday && (
+                <button onClick={() => setDate(localDateStr())} className="px-4 py-2.5 rounded-full border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">
+                  {t("satt.today")}
+                </button>
+              )}
+              <Link href="/dashboard/scanner" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#053d26] text-white text-sm font-bold hover:bg-[#042c1b]">
+                <QrCode className="h-4 w-4" /> {t("satt.open_scanner")}
+              </Link>
+            </div>
+          </>
+        }
+      />
 
       {register && !register.isWorkingDay && (
         <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">

@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { AlertCircle, Briefcase, CheckCircle2, CreditCard, GraduationCap, Loader2, Printer, ShieldCheck, Smartphone } from "lucide-react";
 import { idCardApi, formatDate, IdCardHolderType, IdCardOrder, IdCardOrderType, IdCardQuote } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
 
@@ -136,12 +137,11 @@ function PayForIdCards() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-12">
-      <div>
-        <h1 className="flex items-center gap-3 text-3xl font-bold text-[#053d26]">
-          <CreditCard className="h-7 w-7" /> {t("idp.title")}
-        </h1>
-        <p className="mt-1 text-sm text-gray-600">{t("idp.subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={CreditCard}
+        title={t("idp.title")}
+        subtitle={t("idp.subtitle")}
+      />
 
       {verified && <PaymentResult result={verified} onRetry={verify} />}
 

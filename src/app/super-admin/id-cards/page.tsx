@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { AlertCircle, Briefcase, CreditCard, Download, GraduationCap, Loader2, Search, ShieldCheck } from "lucide-react";
 import { idCardApi, schoolApi, formatDate, IdCardOrder, IdCardPrices, IdCardSchoolSummary } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 // Cards rendered per request (the API allows up to 8) and requests in flight at once
 const BATCH_SIZE = 4;
@@ -475,12 +476,11 @@ function IdCardsPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-12">
-      <div>
-        <h1 className="flex items-center gap-3 text-3xl font-bold text-[#053d26]">
-          <CreditCard className="h-7 w-7" /> {t("idca.title")}
-        </h1>
-        <p className="mt-1 text-sm text-gray-600">{t("idca.subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={CreditCard}
+        title={t("idca.title")}
+        subtitle={t("idca.subtitle")}
+      />
 
       <RecentPayments onOpenSchool={choose} />
 

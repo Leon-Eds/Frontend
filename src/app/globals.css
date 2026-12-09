@@ -362,13 +362,29 @@ html.dark .text-red-700 {
 /* Technical dot-grid blueprint layout background */
 .blueprint-bg {
   background-color: #f8f9fa;
-  background-image: radial-gradient(rgba(5, 61, 38, 0.04) 1px, transparent 1px);
-  background-size: 24px 24px;
+  /* Soft brand glows (green top-left, amber bottom-right) behind the dot grid */
+  background-image:
+    radial-gradient(ellipse 60% 45% at 0% 0%, rgba(5, 61, 38, 0.08), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(176, 94, 28, 0.07), transparent 70%),
+    radial-gradient(rgba(5, 61, 38, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: local;
 }
 html.dark .blueprint-bg {
   background-color: #121212 !important;
   background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
   background-size: 24px 24px;
+}
+
+/* Chat wallpaper: faint dots on a warm off-white */
+.chat-wallpaper {
+  background-color: #f6f8f6;
+  background-image: radial-gradient(rgba(5, 61, 38, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+html.dark .chat-wallpaper {
+  background-color: #161616;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
 }
 
 /* Transparent premium dot-grid overlay */

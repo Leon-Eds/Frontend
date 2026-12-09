@@ -2,11 +2,12 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Plus, Trash2, Save, Loader2, RotateCcw, ChevronUp, ChevronDown, Lock } from "lucide-react";
+import { Plus, Trash2, Save, Loader2, RotateCcw, ChevronUp, ChevronDown, Lock, ListOrdered } from "lucide-react";
 import toast from "react-hot-toast";
 import { assessmentApi, classApi, sessionApi, AssessmentPart, SchoolClass } from "@/lib/api";
 import { DEFAULT_ASSESSMENT_PARTS } from "@/lib/assessment";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 type PartRow = { key?: string; name: string; maxScore: string };
 
@@ -160,18 +161,12 @@ export default function AssessmentSettings() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 pb-12">
-      <div className="flex items-center gap-4">
-        <button
-          onClick={() => router.push("/dashboard/settings")}
-          className="p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors shrink-0"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-        <div>
-          <h1 className="text-3xl font-bold text-[#053d26]">{t("asm.title")}</h1>
-          <p className="text-gray-600 text-sm mt-1">{t("asm.subtitle")}</p>
-        </div>
-      </div>
+      <PageHeader
+        icon={ListOrdered}
+        title={t("asm.title")}
+        subtitle={t("asm.subtitle")}
+        back={{ label: t("msg.back"), href: "/dashboard/settings" }}
+      />
 
       <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
         <label className="block text-sm font-bold text-gray-700">{t("asm.applies_to")}</label>

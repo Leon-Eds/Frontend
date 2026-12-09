@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { AlertCircle, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Loader2, Search } from "lucide-react";
+import { AlertCircle, ChevronDown, ChevronLeft, ChevronRight, Loader2, Search, ClipboardList } from "lucide-react";
 import { attendanceApi, DailyAttendanceSummary, ClassAttendanceSheet } from "@/lib/api";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
 import { localDateStr, shiftDate, formatTime } from "@/components/staff-attendance/status";
+import PageHeader from "@/components/layout/PageHeader";
 
 const studentStatusPill: Record<string, { label: string; pill: string }> = {
   Present: { label: "satt.st.Present", pill: "bg-green-100 text-green-800" },
@@ -82,39 +82,40 @@ export default function StudentAttendancePage() {
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-6 pb-12">
-      <Link href="/dashboard/students" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#053d26] hover:underline">
-        <ArrowLeft className="h-4 w-4" /> {t("layout.nav.students")}
-      </Link>
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-[#053d26]">{t("stuatt.title")}</h1>
-          <p className="text-gray-600 text-sm mt-1">{t("stuatt.subtitle")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {isLoading && summary && <Loader2 className="h-4 w-4 animate-spin text-gray-400" />}
-          <div className="inline-flex items-center rounded-full border border-gray-200 bg-white">
-            <button onClick={() => changeDate(shiftDate(date, -1))} aria-label={t("satt.prev_day")} className="p-2.5 text-gray-600 hover:text-gray-900">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <label htmlFor="summary-date" className="sr-only">{t("satt.date")}</label>
-            <input
-              id="summary-date"
-              type="date"
-              value={date}
-              onChange={(e) => e.target.value && changeDate(e.target.value)}
-              className="bg-transparent text-sm font-semibold text-gray-900 focus:outline-none"
-            />
-            <button onClick={() => changeDate(shiftDate(date, 1))} aria-label={t("satt.next_day")} className="p-2.5 text-gray-600 hover:text-gray-900">
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-          {date !== localDateStr() && (
-            <button onClick={() => changeDate(localDateStr())} className="px-4 py-2.5 rounded-full border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">
-              {t("satt.today")}
-            </button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        icon={ClipboardList}
+        title={t("stuatt.title")}
+        subtitle={t("stuatt.subtitle")}
+        back={{ label: t("layout.nav.students"), href: "/dashboard/students" }}
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              {isLoading && summary && <Loader2 className="h-4 w-4 animate-spin text-gray-400" />}
+              <div className="inline-flex items-center rounded-full border border-gray-200 bg-white">
+                <button onClick={() => changeDate(shiftDate(date, -1))} aria-label={t("satt.prev_day")} className="p-2.5 text-gray-600 hover:text-gray-900">
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <label htmlFor="summary-date" className="sr-only">{t("satt.date")}</label>
+                <input
+                  id="summary-date"
+                  type="date"
+                  value={date}
+                  onChange={(e) => e.target.value && changeDate(e.target.value)}
+                  className="bg-transparent text-sm font-semibold text-gray-900 focus:outline-none"
+                />
+                <button onClick={() => changeDate(shiftDate(date, 1))} aria-label={t("satt.next_day")} className="p-2.5 text-gray-600 hover:text-gray-900">
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+              {date !== localDateStr() && (
+                <button onClick={() => changeDate(localDateStr())} className="px-4 py-2.5 rounded-full border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">
+                  {t("satt.today")}
+                </button>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {isLoading && !summary ? (
         <div className="flex justify-center py-20"><Loader2 className="h-10 w-10 animate-spin text-[#053d26]" /></div>

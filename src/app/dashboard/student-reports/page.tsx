@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from "react";
 import toast from 'react-hot-toast';
-import { Share2, Download, Award, Calendar, CheckCircle2, TrendingUp, BarChart2, ShieldCheck, Loader2, AlertCircle } from "lucide-react";
+import { Share2, Download, Award, Calendar, CheckCircle2, TrendingUp, BarChart2, ShieldCheck, Loader2, AlertCircle, FileText } from "lucide-react";
 import Image from "next/image";
 import { reportCardApi, sessionApi, studentApi } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
 import { DEFAULT_GRADING_RULES, gradeFor, isTopBand } from "@/lib/grading";
 import { DEFAULT_ASSESSMENT_PARTS, markOf, partsOfResult } from "@/lib/assessment";
 import type { AssessmentPart } from "@/lib/api";
+import PageHeader from "@/components/layout/PageHeader";
 
 interface SubjectScore {
   name: string;
@@ -193,32 +194,30 @@ export default function StudentDetailedReport() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header and Download buttons */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-[10px] font-black uppercase tracking-widest text-[#b05e1c]">
-            {t("srep.active_term", { name: sessionName || t("sow.current_session") })}
-          </p>
-          <h1 className="text-3xl font-bold text-[#053d26]">{t("srep.title")}</h1>
-          <p className="text-gray-500 leading-relaxed text-sm">
-            {t("srep.subtitle")}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <button className="flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-all text-sm shadow-sm">
-            <Share2 className="h-4 w-4" />
-            {t("srep.share")}
-          </button>
-          <button 
-            onClick={handleDownloadPdf}
-            disabled={isDownloading}
-            className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#b05e1c] text-white font-bold hover:bg-[#965017] transition-all text-sm shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            {isDownloading ? t("srep.downloading") : t("srep.download")}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        icon={FileText}
+        eyebrow={t("srep.active_term", { name: sessionName || t("sow.current_session") })}
+        title={t("srep.title")}
+        subtitle={t("srep.subtitle")}
+        actions={
+          <>
+            <div className="flex items-center gap-3 shrink-0">
+              <button className="flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-all text-sm shadow-sm">
+                <Share2 className="h-4 w-4" />
+                {t("srep.share")}
+              </button>
+              <button 
+                onClick={handleDownloadPdf}
+                disabled={isDownloading}
+                className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#b05e1c] text-white font-bold hover:bg-[#965017] transition-all text-sm shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                {isDownloading ? t("srep.downloading") : t("srep.download")}
+              </button>
+            </div>
+          </>
+        }
+      />
 
       {/* Profile & KPI Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

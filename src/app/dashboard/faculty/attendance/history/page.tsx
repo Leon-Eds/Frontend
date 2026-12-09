@@ -11,13 +11,13 @@ import {
   ChevronRight,
   Users,
   Clock,
-  Download,
-} from "lucide-react";
+  Download, History } from "lucide-react";
 import { attendanceApi, teacherPortalApi } from "@/lib/api";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 function AttendanceHistoryInner() {
   const router = useRouter();
@@ -303,51 +303,44 @@ function AttendanceHistoryInner() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-500 pb-12">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={() => router.back()}
-            className="p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors shrink-0"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <h1 className="text-3xl font-bold text-[#053d26]">{t("hub.history")}</h1>
-            <p className="text-gray-600 text-sm mt-1">
-              {t("ah.subtitle")}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Link 
-            href={`/dashboard/faculty/attendance?classId=${selectedClassId}`}
-            className="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#053d26]/5 text-[#053d26] hover:bg-[#053d26] hover:text-white transition-colors border border-[#053d26]/10"
-          >
-            {t("ah.mark_today")}
-          </Link>
-          {/* Class selector */}
-          {formClasses.length > 1 && (
-            <select
-              value={selectedClassId}
-              onChange={(e) => {
-                setSelectedClassId(e.target.value);
-                const cls = formClasses.find(
-                  (c) => (c.classId || c.id || c._id) === e.target.value
-                );
-                setSelectedClassName(cls?.name || cls?.className || "");
-              }}
-              className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 outline-none focus:border-[#053d26] focus:ring-1 focus:ring-[#053d26]"
-            >
-              {formClasses.map((c) => (
-                <option key={c.classId || c.id || c._id} value={c.classId || c.id || c._id}>
-                  {c.name || c.className}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        icon={History}
+        title={t("hub.history")}
+        subtitle={t("ah.subtitle")}
+        back={{ label: t("msg.back"), onClick: () => router.back() }}
+        actions={
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link 
+                href={`/dashboard/faculty/attendance?classId=${selectedClassId}`}
+                className="px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-[#053d26] hover:bg-green-50 transition-colors shadow-sm"
+              >
+                {t("ah.mark_today")}
+              </Link>
+              {/* Class selector */}
+              {formClasses.length > 1 && (
+                <select
+                  value={selectedClassId}
+                  onChange={(e) => {
+                    setSelectedClassId(e.target.value);
+                    const cls = formClasses.find(
+                      (c) => (c.classId || c.id || c._id) === e.target.value
+                    );
+                    setSelectedClassName(cls?.name || cls?.className || "");
+                  }}
+                  className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 outline-none focus:border-[#053d26] focus:ring-1 focus:ring-[#053d26]"
+                >
+                  {formClasses.map((c) => (
+                    <option key={c.classId || c.id || c._id} value={c.classId || c.id || c._id}>
+                      {c.name || c.className}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {/* Week Navigator */}
       <div className="flex items-center justify-between bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">

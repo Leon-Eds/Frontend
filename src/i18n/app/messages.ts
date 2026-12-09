@@ -3,6 +3,8 @@ import type { PageDict } from "./types";
 // In-app messages: the Messages page, relationship tags, the school's messaging settings, and the "What's new" pop-up.
 export const messages: PageDict = {
   en: {
+    "msg.eyebrow": "Direct messages",
+    "msg.private_note": "Only you and the person you're talking to can see a conversation.",
     "wn.badge": "What's new",
     "wn.skip": "Skip",
     "wn.skip_failed": "Couldn't save that. It may show again next time.",
@@ -64,6 +66,8 @@ export const messages: PageDict = {
     "set.msg.save_failed": "Couldn't save the setting.",
   },
   fr: {
+    "msg.eyebrow": "Messages directs",
+    "msg.private_note": "Seuls vous et votre interlocuteur pouvez voir une conversation.",
     "wn.badge": "Nouveauté",
     "wn.skip": "Passer",
     "wn.skip_failed": "Impossible d'enregistrer. Le message pourra réapparaître.",
@@ -125,6 +129,8 @@ export const messages: PageDict = {
     "set.msg.save_failed": "Impossible d'enregistrer le réglage.",
   },
   es: {
+    "msg.eyebrow": "Mensajes directos",
+    "msg.private_note": "Solo tú y la persona con la que hablas podéis ver una conversación.",
     "wn.badge": "Novedad",
     "wn.skip": "Omitir",
     "wn.skip_failed": "No se pudo guardar. Puede volver a aparecer.",
@@ -186,6 +192,8 @@ export const messages: PageDict = {
     "set.msg.save_failed": "No se pudo guardar el ajuste.",
   },
   de: {
+    "msg.eyebrow": "Direktnachrichten",
+    "msg.private_note": "Nur du und dein Gegenüber könnt eine Unterhaltung sehen.",
     "wn.badge": "Neu",
     "wn.skip": "Überspringen",
     "wn.skip_failed": "Konnte nicht gespeichert werden. Es kann erneut erscheinen.",
@@ -247,6 +255,8 @@ export const messages: PageDict = {
     "set.msg.save_failed": "Die Einstellung konnte nicht gespeichert werden.",
   },
   pt: {
+    "msg.eyebrow": "Mensagens diretas",
+    "msg.private_note": "Só você e a pessoa com quem conversa podem ver uma conversa.",
     "wn.badge": "Novidade",
     "wn.skip": "Pular",
     "wn.skip_failed": "Não foi possível salvar. Pode aparecer de novo.",
@@ -308,6 +318,8 @@ export const messages: PageDict = {
     "set.msg.save_failed": "Não foi possível salvar a configuração.",
   },
   zh: {
+    "msg.eyebrow": "私信",
+    "msg.private_note": "只有你和对方能看到对话内容。",
     "wn.badge": "新功能",
     "wn.skip": "跳过",
     "wn.skip_failed": "无法保存，下次可能还会显示。",
@@ -369,6 +381,8 @@ export const messages: PageDict = {
     "set.msg.save_failed": "无法保存设置。",
   },
   ha: {
+    "msg.eyebrow": "Saƙonni kai tsaye",
+    "msg.private_note": "Kai da wanda kuke magana da shi kaɗai ne za ku iya ganin tattaunawa.",
     "wn.badge": "Sabon abu",
     "wn.skip": "Tsallake",
     "wn.skip_failed": "Ba a iya adanawa ba. Zai iya sake bayyana.",
@@ -430,6 +444,8 @@ export const messages: PageDict = {
     "set.msg.save_failed": "Ba a iya adana saitin ba.",
   },
   ig: {
+    "msg.eyebrow": "Ozi ozugbo",
+    "msg.private_note": "Naanị gị na onye gị na ya na-akparịta ụka nwere ike ịhụ mkparịta ụka.",
     "wn.badge": "Ihe ọhụrụ",
     "wn.skip": "Gafee",
     "wn.skip_failed": "Enweghị ike ichekwa ya. Ọ nwere ike ịpụta ọzọ.",
@@ -491,6 +507,8 @@ export const messages: PageDict = {
     "set.msg.save_failed": "Enweghị ike ichekwa ntọala a.",
   },
   yo: {
+    "msg.eyebrow": "Ìfiránṣẹ́ tààrà",
+    "msg.private_note": "Ìwọ àti ẹni tí ẹ ń bá sọ̀rọ̀ nìkan ló lè rí ìjíròrò kan.",
     "wn.badge": "Ohun tuntun",
     "wn.skip": "Fò ó",
     "wn.skip_failed": "A kò lè fi pamọ́. Ó lè tún farahàn.",

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { schemeOfWorkApi, teacherPortalApi, classApi, subjectApi, sessionApi, dashboardApi } from "@/lib/api";
 import toast from "react-hot-toast";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 interface Topic {
   week: number;
@@ -232,21 +233,19 @@ export default function SchemeOfWorkPage() {
     <div className="max-w-5xl mx-auto space-y-8 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-500">
       
       {/* Header */}
-      <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-          <h1 className="text-3xl font-bold text-[#053d26] mb-2 flex items-center gap-3">
-            <BookOpen className="w-8 h-8" />
-            {t("layout.nav.scheme_of_work")}
-          </h1>
-          <p className="text-gray-500 text-sm">
-            {t("sow.subtitle")}
-          </p>
-        </div>
-        <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-xl border border-gray-200">
-           <span className="w-2.5 h-2.5 rounded-full bg-[#20c997] animate-pulse" />
-           <span className="text-sm font-bold text-gray-700">{currentSessionName || t("sow.current_session")}</span>
-        </div>
-      </div>
+      <PageHeader
+        icon={BookOpen}
+        title={t("layout.nav.scheme_of_work")}
+        subtitle={t("sow.subtitle")}
+        actions={
+          <>
+            <div className="flex items-center gap-3 bg-white/10 px-4 py-2 rounded-xl border border-white/15">
+               <span className="w-2.5 h-2.5 rounded-full bg-[#20c997] animate-pulse" />
+               <span className="text-sm font-bold text-white">{currentSessionName || t("sow.current_session")}</span>
+            </div>
+          </>
+        }
+      />
 
       {/* Selectors */}
       <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-6">

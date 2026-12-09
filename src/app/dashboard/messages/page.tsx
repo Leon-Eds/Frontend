@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowLeft, Loader2, Lock, MessageSquare, PenSquare, Search, Send, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Lock, MessageSquare, MessagesSquare, PenSquare, Search, Send, ShieldCheck, X } from "lucide-react";
 import {
   messagingApi,
   MESSAGES_READ_EVENT,
@@ -14,6 +14,7 @@ import {
   type RelationshipTag,
 } from "@/lib/api";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 const MAX_LENGTH = 2000;
 const LIST_POLL_MS = 20000;
@@ -305,7 +306,7 @@ function Thread({
         <PersonLine person={other} t={t} />
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto bg-gray-50/60 px-4 py-4 space-y-2">
+      <div className="chat-wallpaper flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-2">
         {hasOlder && (
           <div className="flex justify-center pb-2">
             <button
@@ -326,7 +327,11 @@ function Thread({
           return (
             <div key={m.id}>
               {newDay && (
-                <p className="py-3 text-center text-[11px] font-bold uppercase tracking-wider text-gray-400">{dayLabel(t, locale, d)}</p>
+                <p className="py-3 text-center">
+                  <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-500 shadow-sm ring-1 ring-gray-100">
+                    {dayLabel(t, locale, d)}
+                  </span>
+                </p>
               )}
               <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 <div
@@ -455,24 +460,24 @@ function Messages() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-3xl font-bold text-[#053d26]">
-            <MessageSquare className="h-7 w-7" /> {t("msg.title")}
-          </h1>
-          <p className="mt-1 text-sm text-gray-600">{t("msg.subtitle")}</p>
-        </div>
-        <button
-          onClick={() => setPicking(true)}
-          className="flex items-center gap-2 rounded-xl bg-[#053d26] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#095838]"
-        >
-          <PenSquare className="h-4 w-4" /> {t("msg.new")}
-        </button>
-      </div>
+      <PageHeader
+        icon={MessagesSquare}
+        eyebrow={t("msg.eyebrow")}
+        title={t("msg.title")}
+        subtitle={t("msg.subtitle")}
+        actions={
+          <button
+            onClick={() => setPicking(true)}
+            className="flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#053d26] shadow-md hover:bg-green-50 transition-colors"
+          >
+            <PenSquare className="h-4 w-4" /> {t("msg.new")}
+          </button>
+        }
+      />
 
-      <div className="flex h-[calc(100dvh-14rem)] min-h-[420px] overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+      <div className="flex h-[calc(100dvh-18rem)] min-h-[460px] overflow-hidden rounded-[2rem] border border-gray-100 bg-white shadow-xl shadow-green-950/5">
         {/* Conversation list */}
-        <aside className={`${threadOpen ? "hidden lg:flex" : "flex"} w-full lg:w-80 shrink-0 flex-col border-r border-gray-100`}>
+        <aside className={`${threadOpen ? "hidden lg:flex" : "flex"} w-full lg:w-80 shrink-0 flex-col border-r border-gray-100 bg-gradient-to-b from-[#053d26]/[0.03] to-transparent`}>
           <div className="p-3 border-b border-gray-100">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -494,8 +499,13 @@ function Messages() {
                 <Loader2 className="h-6 w-6 animate-spin text-[#053d26]" />
               </div>
             ) : shown.length === 0 ? (
-              <div className="p-6 text-center text-sm text-gray-500">
-                <p>{filter ? t("msg.no_matches") : t("msg.empty_list")}</p>
+              <div className="flex flex-col items-center px-6 py-10 text-center text-sm text-gray-500">
+                {!filter && (
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#053d26]/5 text-[#053d26]">
+                    <MessageSquare className="h-6 w-6" />
+                  </div>
+                )}
+                <p className="font-semibold text-gray-700">{filter ? t("msg.no_matches") : t("msg.empty_list")}</p>
                 {!filter && <p className="mt-1">{t("msg.empty_list_start")}</p>}
               </div>
             ) : (
@@ -507,8 +517,8 @@ function Messages() {
                   <button
                     key={c.id}
                     onClick={() => open(c.id)}
-                    className={`flex w-full items-start gap-3 border-b border-gray-50 px-4 py-3 text-left transition-colors ${
-                      active ? "bg-[#053d26]/5" : "hover:bg-gray-50"
+                    className={`flex w-full items-start gap-3 border-b border-gray-50 border-l-4 px-4 py-3 text-left transition-colors ${
+                      active ? "border-l-[#053d26] bg-[#053d26]/[0.06]" : "border-l-transparent hover:bg-white"
                     }`}
                   >
                     <Avatar person={c.other} />
@@ -548,9 +558,34 @@ function Messages() {
               onActivity={loadList}
             />
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-gray-500">
-              <MessageSquare className="h-10 w-10 text-gray-300" />
-              <p className="text-sm">{t("msg.pick")}</p>
+            <div className="chat-wallpaper flex flex-1 flex-col items-center justify-center gap-5 p-8 text-center">
+              {/* Two overlapping chat bubbles */}
+              <div aria-hidden className="relative h-28 w-36">
+                <div className="absolute left-0 top-0 flex h-16 w-24 items-center justify-center rounded-2xl rounded-bl-md bg-white shadow-md ring-1 ring-gray-100">
+                  <div className="space-y-1.5">
+                    <div className="h-1.5 w-12 rounded-full bg-gray-200" />
+                    <div className="h-1.5 w-8 rounded-full bg-gray-200" />
+                  </div>
+                </div>
+                <div className="absolute bottom-0 right-0 flex h-16 w-24 items-center justify-center rounded-2xl rounded-br-md bg-gradient-to-br from-[#053d26] to-[#0a6642] shadow-lg shadow-green-900/20">
+                  <div className="space-y-1.5">
+                    <div className="h-1.5 w-12 rounded-full bg-white/50" />
+                    <div className="h-1.5 w-6 rounded-full bg-[#f0a35e]" />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <p className="font-bold text-gray-800">{t("msg.pick")}</p>
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-gray-500">
+                  <ShieldCheck className="h-4 w-4 text-[#053d26]" /> {t("msg.private_note")}
+                </p>
+              </div>
+              <button
+                onClick={() => setPicking(true)}
+                className="flex items-center gap-2 rounded-xl bg-[#053d26] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#095838]"
+              >
+                <PenSquare className="h-4 w-4" /> {t("msg.new")}
+              </button>
             </div>
           )}
         </section>

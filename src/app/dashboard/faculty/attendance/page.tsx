@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useEffect, useCallback, Suspense } from "react";
-import { CheckCircle2, XCircle, AlertCircle, Save, Loader2, QrCode, ChevronLeft } from "lucide-react";
+import { CheckCircle2, XCircle, AlertCircle, Save, Loader2, QrCode, ClipboardCheck } from "lucide-react";
 import { teacherPortalApi, dashboardApi, attendanceApi } from "@/lib/api";
 import toast from "react-hot-toast";
 import QRScanner from "@/components/dashboard/QRScanner";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 function FacultyAttendanceInner() {
   const router = useRouter();
@@ -205,56 +206,52 @@ function FacultyAttendanceInner() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 pb-12">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={() => router.back()}
-            className="p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors shrink-0"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <h1 className="text-3xl font-bold text-[#053d26]">{t("att.title")}</h1>
-            <p className="text-gray-600 text-sm mt-1">{t("att.subtitle")}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          {formClasses.length > 1 && (
-            <select
-              value={selectedClassId}
-              onChange={(e) => setSelectedClassId(e.target.value)}
-              className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-[#053d26] focus:ring-1 focus:ring-[#053d26]"
-            >
-              {formClasses.map((c: any) => (
-                <option key={c.classId || c.id || c._id} value={c.classId || c.id || c._id}>{c.className || c.name}</option>
-              ))}
-            </select>
-          )}
-          <input 
-            type="date" 
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-[#053d26] focus:ring-1 focus:ring-[#053d26]"
-          />
-          <button 
-            onClick={() => setIsScanning(!isScanning)}
-            className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-bold transition-colors shadow-sm ${
-              isScanning ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-            }`}
-          >
-            <QrCode className="h-4 w-4" />
-            {isScanning ? t("att.close_scanner") : t("att.scan_id")}
-          </button>
-          <button 
-            onClick={handleSave}
-            disabled={isSaving || !selectedClassId}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors shadow-sm disabled:opacity-70"
-          >
-            {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            {t("att.save_register")}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        icon={ClipboardCheck}
+        title={t("att.title")}
+        subtitle={t("att.subtitle")}
+        back={{ label: t("msg.back"), onClick: () => router.back() }}
+        actions={
+          <>
+            <div className="flex items-center gap-3">
+              {formClasses.length > 1 && (
+                <select
+                  value={selectedClassId}
+                  onChange={(e) => setSelectedClassId(e.target.value)}
+                  className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-[#053d26] focus:ring-1 focus:ring-[#053d26]"
+                >
+                  {formClasses.map((c: any) => (
+                    <option key={c.classId || c.id || c._id} value={c.classId || c.id || c._id}>{c.className || c.name}</option>
+                  ))}
+                </select>
+              )}
+              <input 
+                type="date" 
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 outline-none focus:border-[#053d26] focus:ring-1 focus:ring-[#053d26]"
+              />
+              <button 
+                onClick={() => setIsScanning(!isScanning)}
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-bold transition-colors shadow-sm ${
+                  isScanning ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                }`}
+              >
+                <QrCode className="h-4 w-4" />
+                {isScanning ? t("att.close_scanner") : t("att.scan_id")}
+              </button>
+              <button 
+                onClick={handleSave}
+                disabled={isSaving || !selectedClassId}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#b05e1c] text-white font-bold hover:bg-[#965017] transition-colors shadow-sm disabled:opacity-70"
+              >
+                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {t("att.save_register")}
+              </button>
+            </div>
+          </>
+        }
+      />
 
       {isScanning && (
         <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm animate-in zoom-in duration-300">

@@ -2,11 +2,12 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Plus, Trash2, Save, Loader2, RotateCcw } from "lucide-react";
+import { Plus, Trash2, Save, Loader2, RotateCcw, Award } from "lucide-react";
 import toast from "react-hot-toast";
 import { gradingApi, classApi, GradingRule, SchoolClass } from "@/lib/api";
 import { DEFAULT_GRADING_RULES, gradeFor, sortRules } from "@/lib/grading";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 type BandRow = { grade: string; minScore: string; maxScore: string; remark: string };
 
@@ -134,18 +135,12 @@ export default function GradingSettings() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 pb-12">
-      <div className="flex items-center gap-4">
-        <button
-          onClick={() => router.push("/dashboard/settings")}
-          className="p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors shrink-0"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-        <div>
-          <h1 className="text-3xl font-bold text-[#053d26]">{t("grd.title")}</h1>
-          <p className="text-gray-600 text-sm mt-1">{t("grd.subtitle")}</p>
-        </div>
-      </div>
+      <PageHeader
+        icon={Award}
+        title={t("grd.title")}
+        subtitle={t("grd.subtitle")}
+        back={{ label: t("msg.back"), href: "/dashboard/settings" }}
+      />
 
       <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
         <label className="block text-sm font-bold text-gray-700">{t("grd.applies_to")}</label>

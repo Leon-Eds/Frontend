@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, CameraOff, CheckCircle2, LogIn, LogOut, AlertCircle, Loader2, Search } from "lucide-react";
+import { Camera, CameraOff, CheckCircle2, LogIn, LogOut, AlertCircle, Loader2, Search, ScanLine } from "lucide-react";
 import QRScanner from "@/components/dashboard/QRScanner";
 import { attendanceApi, staffAttendanceApi, ScanResult, StaffScanResult } from "@/lib/api";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
 import MyAttendanceCard from "@/components/staff-attendance/MyAttendanceCard";
+import PageHeader from "@/components/layout/PageHeader";
 
 interface ScanEntry {
   id: number;
@@ -139,20 +140,21 @@ export default function AttendanceScannerPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-[#053d26]">{t("layout.nav.scan_attendance")}</h1>
-          <p className="text-gray-600 text-sm mt-1">
-            {t("satt.scan_subtitle", { date: new Date().toLocaleDateString(localeFor(language), { weekday: "long", day: "numeric", month: "long" }) })}
-          </p>
-        </div>
-        <button
-          onClick={() => setIsScanning(s => !s)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-gray-200 bg-white font-bold text-gray-700 hover:bg-gray-50"
-        >
-          {isScanning ? <><CameraOff className="h-4 w-4" /> {t("scan.stop")}</> : <><Camera className="h-4 w-4" /> {t("scan.start")}</>}
-        </button>
-      </div>
+      <PageHeader
+        icon={ScanLine}
+        title={t("layout.nav.scan_attendance")}
+        subtitle={t("satt.scan_subtitle", { date: new Date().toLocaleDateString(localeFor(language), { weekday: "long", day: "numeric", month: "long" }) })}
+        actions={
+          <>
+            <button
+              onClick={() => setIsScanning(s => !s)}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-gray-200 bg-white font-bold text-gray-700 hover:bg-gray-50"
+            >
+              {isScanning ? <><CameraOff className="h-4 w-4" /> {t("scan.stop")}</> : <><Camera className="h-4 w-4" /> {t("scan.start")}</>}
+            </button>
+          </>
+        }
+      />
 
       <div role="radiogroup" aria-label={t("scan.mode")} className="grid grid-cols-2 gap-2 bg-gray-100 p-1.5 rounded-2xl">
         {([
