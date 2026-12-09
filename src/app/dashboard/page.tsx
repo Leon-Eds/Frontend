@@ -318,7 +318,7 @@ export default function DashboardOverview() {
 
       {/* Warning Overlay Modal if no session/term */}
       {user?.role !== "SuperAdmin" && (!hasSessions || !hasTerms) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-[2.5rem] max-w-md w-full p-8 shadow-2xl border border-orange-100 flex flex-col items-center text-center">
             <div className="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mb-6 text-orange-600 animate-bounce">
               <Calendar className="w-8 h-8" />
@@ -338,7 +338,7 @@ export default function DashboardOverview() {
       )}
       {/* Shortcut Customization Modal */}
       {isShortcutModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-[#1a1a1a] rounded-[2.5rem] max-w-lg w-full p-8 shadow-2xl border border-gray-100 dark:border-white/10 flex flex-col">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{t("dash.customize")}</h3>

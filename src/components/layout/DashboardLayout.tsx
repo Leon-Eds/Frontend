@@ -7,6 +7,7 @@ import { LeonEdLogoText } from "@/components/ui/LeonEdText";
 import { useSidebarCollapsed } from "./useSidebarCollapsed";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import WhatsNewMessaging from "./WhatsNewMessaging";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export default function DashboardLayout({
@@ -97,6 +98,8 @@ export default function DashboardLayout({
           </main>
         </div>
       </div>
+      {/* "What's new" pop-up introducing Messages; waits for any other pop-up to close first */}
+      <WhatsNewMessaging />
     </div>
   );
 }

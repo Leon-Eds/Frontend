@@ -2731,3 +2731,19 @@ export const messagingApi = {
     return handleResponse<MessagingSettings>(res);
   },
 };
+
+// ─── What's new ────────────────────────────────────────────────────────
+
+/** Banners introducing new features; each shows until the person skips or tries it. */
+export type WhatsNewKey = 'messaging';
+
+export const whatsNewApi = {
+  getPending: async (): Promise<WhatsNewKey[]> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/whats-new`, { headers: getAuthHeaders() });
+    return (await handleResponse<{ pending: WhatsNewKey[] }>(res)).pending;
+  },
+  dismiss: async (key: WhatsNewKey) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/whats-new/${key}/dismiss`, { method: 'POST', headers: getAuthHeaders() });
+    return handleResponse<{ dismissed: WhatsNewKey }>(res);
+  },
+};
