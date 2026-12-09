@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LeonEdLogoText } from "@/components/ui/LeonEdText";
+import { useSidebarCollapsed } from "./useSidebarCollapsed";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -17,6 +18,7 @@ export default function DashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isStudent, setIsStudent] = useState(false);
   const pathname = usePathname();
+  const [sidebarCollapsed, setSidebarCollapsed] = useSidebarCollapsed();
   const router = useRouter();
 
   useEffect(() => {
@@ -60,11 +62,15 @@ export default function DashboardLayout({
         {/* Sidebar — hidden on mobile by default, toggled via hamburger. Hidden for students. */}
         {!isStudent && (
           <div
-            className={`fixed inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 ${
+            className={`fixed inset-y-0 left-0 z-40 transform transition-[transform,width] duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shrink-0 ${
               sidebarOpen ? "translate-x-0" : "-translate-x-full"
-            }`}
+            } ${sidebarCollapsed ? "lg:w-[72px]" : "lg:w-64"}`}
           >
-            <Sidebar onClose={() => setSidebarOpen(false)} />
+            <Sidebar
+              onClose={() => setSidebarOpen(false)}
+              collapsed={sidebarCollapsed}
+              onToggleCollapsed={() => setSidebarCollapsed(!sidebarCollapsed)}
+            />
           </div>
         )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -34,7 +34,9 @@ import {
   UserCheck,
   CheckCircle2,
   AlertCircle,
-  MessageSquare
+  MessageSquare,
+  ChevronsLeft,
+  ChevronsRight
 } from "lucide-react";
 
 const schoolNavigation = [
@@ -98,9 +100,12 @@ const superAdminNavigation = [
 
 interface SidebarProps {
   onClose?: () => void;
+  /** Desktop: show only icons, expanding over the page on hover */
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
 }
 
-export default function Sidebar({ onClose }: SidebarProps) {
+export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useLanguage();
@@ -306,17 +311,57 @@ export default function Sidebar({ onClose }: SidebarProps) {
     router.push("/login");
   };
 
+  // Collapsed (desktop only): an icon rail that expands over the page while hovered or focused
+  const [peek, setPeek] = useState(false);
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const setPeekSoon = (value: boolean, delay: number) => {
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+    peekTimer.current = setTimeout(() => setPeek(value), delay);
+  };
+  useEffect(() => () => {
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+  }, []);
+  const narrow = collapsed && !peek;
+  // Classes that only apply on desktop while the rail is narrow
+  const whenNarrow = (cls: string) => (narrow ? cls : "");
+
   const handleNavClick = () => {
+    setPeekSoon(false, 0);
     onClose?.();
   };
 
+  const badgeFor = (href: string): { count: number; tone: string } | null => {
+    const red = "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.6)]";
+    if (href === "/dashboard/approvals" && pendingApprovalsCount > 0) return { count: pendingApprovalsCount, tone: `${red} animate-pulse` };
+    if (href === "/dashboard/finance" && pendingFeesCount > 0) return { count: pendingFeesCount, tone: `${red} animate-pulse` };
+    if (href === "/super-admin/id-cards" && unseenCardPaymentsCount > 0) return { count: unseenCardPaymentsCount, tone: `${red} animate-pulse` };
+    if (href === "/dashboard/faculty/revisions" && pendingRevisionsCount > 0)
+      return { count: pendingRevisionsCount, tone: "bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.6)] animate-pulse" };
+    if (href === "/dashboard/messages" && unreadMessagesCount > 0) return { count: unreadMessagesCount, tone: "bg-red-500" };
+    return null;
+  };
+
+  const bottomLink = "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-green-100 hover:bg-white/5 hover:text-white transition-colors";
+
   return (
     // 100dvh is the visible screen height on phones; 100vh hides the bottom (Logout) behind the browser bar
-    <div className="flex h-screen supports-[height:100dvh]:h-[100dvh] w-64 flex-col bg-[#053d26] text-white shrink-0">
+    <div
+      onMouseEnter={() => collapsed && setPeekSoon(true, 150)}
+      onMouseLeave={() => collapsed && setPeekSoon(false, 250)}
+      onFocus={() => collapsed && setPeekSoon(true, 0)}
+      onBlur={(e) => collapsed && !e.currentTarget.contains(e.relatedTarget as Node | null) && setPeekSoon(false, 0)}
+      className={`flex h-screen supports-[height:100dvh]:h-[100dvh] w-64 flex-col overflow-x-hidden bg-[#053d26] text-white shrink-0 transition-[width,box-shadow] duration-200 ease-out ${
+        collapsed ? `lg:absolute lg:inset-y-0 lg:left-0 lg:z-50 ${narrow ? "lg:w-[72px]" : "lg:w-64 lg:shadow-2xl lg:shadow-black/30"}` : ""
+      }`}
+    >
       {/* Logo Area */}
-      <div className="flex h-20 items-center justify-between px-6 border-b border-white/10">
+      <div className={`flex h-20 items-center justify-between px-6 border-b border-white/10 ${whenNarrow("lg:px-0 lg:justify-center")}`}>
         <Link href={role === "superadmin" ? "/super-admin" : demoRole === "AttendanceOfficer" ? "/dashboard/scanner" : "/dashboard"} className="flex items-center gap-3" onClick={handleNavClick}>
-          <div className={`relative bg-white overflow-hidden shrink-0 flex items-center justify-center border-2 border-white/10 shadow-sm ${schoolName === "LeonEd" ? "w-32 h-10 rounded-lg" : "w-10 h-10 rounded-full"}`}>
+          <div
+            className={`relative bg-white overflow-hidden shrink-0 flex items-center justify-center border-2 border-white/10 shadow-sm ${
+              schoolName === "LeonEd" ? `w-32 h-10 rounded-lg ${whenNarrow("lg:w-10 lg:rounded-full")}` : "w-10 h-10 rounded-full"
+            }`}
+          >
             <Image
               src={logoUrl || "/logo.png"}
               alt={t("layout.school_logo")}
@@ -325,7 +370,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
               className="object-contain p-1"
             />
           </div>
-          <div className="min-w-0">
+          <div className={`min-w-0 ${whenNarrow("lg:hidden")}`}>
             {schoolName !== "LeonEd" && (
               <h1 className="text-sm font-bold leading-tight tracking-tight max-w-[150px] truncate" title={schoolName}>
                 {role === "superadmin" ? t("layout.platform_admin") : schoolName}
@@ -349,7 +394,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
       </div>
 
       {/* Main Navigation */}
-      <nav className="flex-1 min-h-0 space-y-1 pl-4 pr-2 py-6 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/20 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-white/30">
+      <nav className={`flex-1 min-h-0 space-y-1 pl-4 pr-2 py-6 overflow-y-auto overflow-x-hidden [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/20 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-white/30 ${whenNarrow("lg:px-3")}`}>
         {navigation.map((item) => {
           const isActive = 
             pathname === item.href || 
@@ -357,44 +402,31 @@ export default function Sidebar({ onClose }: SidebarProps) {
              item.href !== "/super-admin" && 
              pathname.startsWith(item.href + "/") && 
              !navigation.some(other => other.href.length > item.href.length && pathname.startsWith(other.href)));
+          const badge = badgeFor(item.href);
           return (
             <Link
               key={item.name}
               href={item.href}
               onClick={handleNavClick}
-              className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors ${
+              aria-label={narrow ? t(item.key) : undefined}
+              title={narrow ? t(item.key) : undefined}
+              className={`relative flex items-center gap-3 rounded-xl px-3 py-3 text-sm whitespace-nowrap transition-colors ${whenNarrow("lg:justify-center")} ${
                 isActive 
                   ? "bg-[#095838] text-white font-bold" 
                   : "text-green-100 font-medium hover:bg-white/5 hover:text-white"
               }`}
             >
-              <item.icon className={`h-5 w-5 ${isActive ? "text-white" : "text-green-300"}`} />
-              <span className="flex-1 text-left">
+              <item.icon className={`h-5 w-5 shrink-0 ${isActive ? "text-white" : "text-green-300"}`} />
+              <span className={`flex-1 text-left ${whenNarrow("lg:hidden")}`}>
                 {t(item.key)}
               </span>
-              {item.href === "/dashboard/approvals" && pendingApprovalsCount > 0 && (
-                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.6)] ${isActive ? "bg-white text-[#095838] shadow-white/60" : "bg-red-500 text-white"}`}>
-                  {pendingApprovalsCount}
-                </span>
-              )}
-              {item.href === "/dashboard/finance" && pendingFeesCount > 0 && (
-                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.6)] ${isActive ? "bg-white text-[#095838] shadow-white/60" : "bg-red-500 text-white"}`}>
-                  {pendingFeesCount}
-                </span>
-              )}
-              {item.href === "/super-admin/id-cards" && unseenCardPaymentsCount > 0 && (
-                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.6)] ${isActive ? "bg-white text-[#095838] shadow-white/60" : "bg-red-500 text-white"}`}>
-                  {unseenCardPaymentsCount}
-                </span>
-              )}
-              {item.href === "/dashboard/messages" && unreadMessagesCount > 0 && (
-                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${isActive ? "bg-white text-[#095838]" : "bg-red-500 text-white"}`}>
-                  {unreadMessagesCount}
-                </span>
-              )}
-              {item.href === "/dashboard/faculty/revisions" && pendingRevisionsCount > 0 && (
-                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full animate-pulse shadow-[0_0_10px_rgba(245,158,11,0.6)] ${isActive ? "bg-white text-[#095838] shadow-white/60" : "bg-amber-500 text-white"}`}>
-                  {pendingRevisionsCount}
+              {badge && (
+                <span
+                  className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${isActive && !narrow ? "bg-white text-[#095838] shadow-none" : `${badge.tone} text-white`} ${whenNarrow(
+                    "lg:absolute lg:top-1 lg:right-0.5 lg:px-1.5 lg:min-w-[18px] lg:text-center lg:leading-[14px] lg:animate-none"
+                  )}`}
+                >
+                  {badge.count}
                 </span>
               )}
             </Link>
@@ -405,47 +437,67 @@ export default function Sidebar({ onClose }: SidebarProps) {
 
       {/* Super Admin CTA - Quick Invite */}
       {role === "superadmin" && (
-        <div className="px-4 pb-4">
+        <div className={`px-4 pb-4 ${whenNarrow("lg:px-3")}`}>
           <Link
             href="/super-admin/schools"
             onClick={handleNavClick}
-            className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-[#b05e1c] text-white font-bold text-sm hover:bg-[#965017] transition-colors shadow-sm"
+            aria-label={narrow ? t("layout.register_new_school") : undefined}
+            title={narrow ? t("layout.register_new_school") : undefined}
+            className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-[#b05e1c] text-white font-bold text-sm whitespace-nowrap hover:bg-[#965017] transition-colors shadow-sm"
           >
-            <School className="h-5 w-5" />
-            {t("layout.register_new_school")}
+            <School className="h-5 w-5 shrink-0" />
+            <span className={whenNarrow("lg:hidden")}>{t("layout.register_new_school")}</span>
           </Link>
         </div>
       )}
 
       {/* Bottom Navigation */}
-      <div className="border-t border-white/10 p-4 space-y-1 shrink-0">
+      <div className={`border-t border-white/10 p-4 space-y-1 shrink-0 ${whenNarrow("lg:px-3")}`}>
         {role !== "student" && role !== "parent" && role !== "guardian" && demoRole !== "Student" && (
           <Link
             href={role === "superadmin" ? "/super-admin/settings" : "/dashboard/settings"}
             onClick={handleNavClick}
-            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-green-100 hover:bg-white/5 hover:text-white transition-colors"
+            aria-label={narrow ? t("layout.settings") : undefined}
+            title={narrow ? t("layout.settings") : undefined}
+            className={`${bottomLink} whitespace-nowrap ${whenNarrow("lg:justify-center")}`}
           >
-            <Settings className="h-5 w-5 text-green-300" />
-            {t("layout.settings")}
+            <Settings className="h-5 w-5 shrink-0 text-green-300" />
+            <span className={whenNarrow("lg:hidden")}>{t("layout.settings")}</span>
           </Link>
         )}
         <Link
           href="/support"
           onClick={handleNavClick}
-          className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-green-100 hover:bg-white/5 hover:text-white transition-colors"
+          aria-label={narrow ? t("layout.help_center") : undefined}
+          title={narrow ? t("layout.help_center") : undefined}
+          className={`${bottomLink} whitespace-nowrap ${whenNarrow("lg:justify-center")}`}
         >
-          <HelpCircle className="h-5 w-5 text-green-300" />
-          {t("layout.help_center")}
+          <HelpCircle className="h-5 w-5 shrink-0 text-green-300" />
+          <span className={whenNarrow("lg:hidden")}>{t("layout.help_center")}</span>
         </Link>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-green-100 hover:bg-white/5 hover:text-white transition-colors w-full text-left"
+          aria-label={narrow ? t("layout.logout") : undefined}
+          title={narrow ? t("layout.logout") : undefined}
+          className={`${bottomLink} w-full text-left whitespace-nowrap ${whenNarrow("lg:justify-center")}`}
         >
-          <LogOut className="h-5 w-5 text-green-300" />
-          {t("layout.logout")}
+          <LogOut className="h-5 w-5 shrink-0 text-green-300" />
+          <span className={whenNarrow("lg:hidden")}>{t("layout.logout")}</span>
+        </button>
+        {/* Desktop only: collapse to icons, or keep the sidebar open */}
+        <button
+          onClick={() => {
+            setPeekSoon(false, 0);
+            onToggleCollapsed?.();
+          }}
+          aria-label={collapsed ? t("layout.sidebar_expand") : t("layout.sidebar_collapse")}
+          title={narrow ? t("layout.sidebar_expand") : undefined}
+          className={`${bottomLink} hidden lg:flex w-full text-left whitespace-nowrap ${whenNarrow("lg:justify-center")}`}
+        >
+          {collapsed ? <ChevronsRight className="h-5 w-5 shrink-0 text-green-300" /> : <ChevronsLeft className="h-5 w-5 shrink-0 text-green-300" />}
+          <span className={whenNarrow("lg:hidden")}>{collapsed ? t("layout.sidebar_expand") : t("layout.sidebar_collapse")}</span>
         </button>
       </div>
     </div>
   );
 }
-
