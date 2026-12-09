@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import toast from 'react-hot-toast';
-import { Search, Save, Send, AlertCircle, ArrowLeft, ArrowRight, BookOpen, Clock, FileText, Loader2 } from "lucide-react";
+import { Search, Save, Send, AlertCircle, ArrowLeft, ArrowRight, BookOpen, Clock, FileText, Loader2, CheckSquare } from "lucide-react";
 import Link from "next/link";
 import { scoreApi, classApi, subjectApi, sessionApi, teacherPortalApi, AssessmentPart } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useGradingRules, gradeFor } from "@/lib/grading";
 import { DEFAULT_ASSESSMENT_PARTS, Marks, partsOf, marksFromScore, totalOf, isIncomplete, clampMark, toComponentScores } from "@/lib/assessment";
+import PageHeader from "@/components/layout/PageHeader";
 
 interface StudentScore {
   id: string;
@@ -226,37 +227,28 @@ export default function ScoreEntryLedger() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-orange-100 text-[#b05e1c] px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-              {currentSessionName || t("sow.current_session")}
-            </span>
-            <span className="bg-green-100 text-[#053d26] px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-              {selectedClassName} {selectedSubjectName}
-            </span>
+      <PageHeader
+        icon={CheckSquare}
+        eyebrow={[currentSessionName || t("sow.current_session"), `${selectedClassName} ${selectedSubjectName}`.trim()].filter(Boolean).join(" · ")}
+        title={t("tg.title")}
+        subtitle={t("tg.subtitle")}
+        actions={
+          <div className="flex items-center gap-3 shrink-0">
+            <button className="flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 border border-white/20 text-white font-bold hover:bg-white/20 transition-all text-sm shadow-sm">
+              <Save className="h-4 w-4" />
+              {t("re.save_draft")}
+            </button>
+            <button 
+              onClick={handleSubmitScores}
+              disabled={isSubmittingScores || isLoading || students.length === 0}
+              className="flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#053d26] font-bold hover:bg-green-50 transition-all text-sm shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSubmittingScores ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {isSubmittingScores ? t("re.submitting_btn") : t("re.submit")}
+            </button>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 leading-tight">{t("tg.title")}</h1>
-          <p className="text-gray-500 max-w-2xl leading-relaxed text-sm">
-            {t("tg.subtitle")}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <button className="flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-all text-sm shadow-sm">
-            <Save className="h-4 w-4" />
-            {t("re.save_draft")}
-          </button>
-          <button 
-            onClick={handleSubmitScores}
-            disabled={isSubmittingScores || isLoading || students.length === 0}
-            className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-all text-sm shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isSubmittingScores ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            {isSubmittingScores ? t("re.submitting_btn") : t("re.submit")}
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Class/Subject Selectors */}
       <div className="flex flex-wrap gap-4">

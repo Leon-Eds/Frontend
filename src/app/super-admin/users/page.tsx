@@ -21,6 +21,7 @@ import { LeonEdLogoText } from "@/components/ui/LeonEdText";
 import { formatDate, authApi, teacherApi, studentApi } from "@/lib/api";
 import toast from "react-hot-toast";
 import { useLanguage, interpolate } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function GlobalUsersManagement() {
   const { t, tv } = useLanguage();
@@ -383,12 +384,11 @@ export default function GlobalUsersManagement() {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-3">{t("sau.title")}</h1>
-          <p className="text-gray-500 text-lg max-w-2xl">{interpolate(t("sau.subtitle"), { brand: <LeonEdLogoText /> })}</p>
-        </div>
-      </div>
+      <PageHeader
+        icon={Users}
+        title={t("sau.title")}
+        subtitle={interpolate(t("sau.subtitle"), { brand: <LeonEdLogoText onDark /> })}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center">

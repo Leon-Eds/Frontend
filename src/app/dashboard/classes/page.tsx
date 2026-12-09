@@ -6,6 +6,7 @@ import { Plus, BookOpen, Settings, MoreVertical, Edit2, ChevronRight, Calculator
 import { classApi, classLabel, subjectApi, sessionApi, studentApi, teacherApi, SchoolClass, Subject, AcademicSession, CreateClassRequest, CreateSubjectRequest, Student, Teacher, schemeOfWorkApi } from '@/lib/api';
 import Link from 'next/link';
 import { useLanguage, interpolate } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 type ModalType = 'createClass' | 'subjectLibrary' | null;
 
@@ -351,63 +352,53 @@ export default function AcademicFlow() {
         /* Detailed Class Screen */
         <div className="space-y-8 animate-in fade-in duration-300">
           {/* Back button & Class Info Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-100">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => { setSelectedClassId(null); setActiveTab('students'); }}
-                className="p-3 rounded-2xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-950 transition-all shadow-sm shrink-0"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-              <div>
-                <h1 className="text-3xl font-extrabold text-[#053d26]">{currentClass.name} {currentClass.arm ? `(${currentClass.arm})` : ''}</h1>
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-1">
-                  <p className="text-sm text-gray-500">
-                    {currentClass.arm ? t("cls.arm_line", { arm: currentClass.arm }) : ""}
-                    {t("cls.enrolled_count", { n: classStudents.length })}
-                  </p>
-                  {(currentClass.formTeacherId || currentClass.formTeacherName) && (
-                    <>
-                      <span className="hidden sm:block text-gray-300">•</span>
-                      <p className="text-sm font-semibold text-[#053d26] bg-green-50 px-2.5 py-0.5 rounded-full inline-flex w-max items-center gap-1.5 border border-green-100">
-                        👨‍🏫 {allTeachers.find(tc => tc.id === currentClass.formTeacherId)?.fullName || currentClass.formTeacherName || t("cls.assigned")}
-                      </p>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-            
-            <div className="flex gap-3">
-              {activeTab === 'students' ? (
-                <button
-                  onClick={() => { setShowAddStudentModal(true); setStudentSearchText(''); }}
-                  className="flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors shadow-sm text-sm"
-                >
-                  <UserPlus className="h-4 w-4" /> {t("cls.add_student")}
-                </button>
-              ) : (
+          <PageHeader
+            icon={BookOpen}
+            title={`${currentClass.name}${currentClass.arm ? ` (${currentClass.arm})` : ""}`}
+            back={{ label: t("msg.back"), onClick: () => { setSelectedClassId(null); setActiveTab('students'); } }}
+            subtitle={
+              <span className="flex flex-wrap items-center gap-2">
+                {currentClass.arm ? t("cls.arm_line", { arm: currentClass.arm }) : ""}
+                {t("cls.enrolled_count", { n: classStudents.length })}
+                {(currentClass.formTeacherId || currentClass.formTeacherName) && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 font-semibold text-white ring-1 ring-white/15">
+                    👨‍🏫 {allTeachers.find(tc => tc.id === currentClass.formTeacherId)?.fullName || currentClass.formTeacherName || t("cls.assigned")}
+                  </span>
+                )}
+              </span>
+            }
+            actions={
+              <div className="flex gap-3">
+                {activeTab === 'students' ? (
+                  <button
+                    onClick={() => { setShowAddStudentModal(true); setStudentSearchText(''); }}
+                    className="flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white text-[#053d26] font-bold hover:bg-green-50 transition-colors shadow-sm text-sm"
+                  >
+                    <UserPlus className="h-4 w-4" /> {t("cls.add_student")}
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setSelectedSubjectIds(currentClass.subjects?.map(s => typeof s === 'string' ? s : s?.id).filter(Boolean) as string[] || []);
+                      setShowAssignSubjectsModal(true);
+                    }}
+                    className="flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white text-[#053d26] font-bold hover:bg-green-50 transition-colors shadow-sm text-sm"
+                  >
+                    <BookOpenCheck className="h-4 w-4" /> {t("cls.assign_subjects")}
+                  </button>
+                )}
                 <button
                   onClick={() => {
-                    setSelectedSubjectIds(currentClass.subjects?.map(s => typeof s === 'string' ? s : s?.id).filter(Boolean) as string[] || []);
-                    setShowAssignSubjectsModal(true);
+                    setFormTeacherId(currentClass.formTeacherId || '');
+                    setShowAssignFormTeacherModal(currentClass);
                   }}
-                  className="flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors shadow-sm text-sm"
+                  className="flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-orange-100 text-[#b05e1c] font-bold hover:bg-orange-200 transition-colors shadow-sm text-sm"
                 >
-                  <BookOpenCheck className="h-4 w-4" /> {t("cls.assign_subjects")}
+                  <UserPlus className="h-4 w-4" /> {currentClass.formTeacherId || currentClass.formTeacherName ? t("cls.change_ft") : t("cls.ft")}
                 </button>
-              )}
-              <button
-                onClick={() => {
-                  setFormTeacherId(currentClass.formTeacherId || '');
-                  setShowAssignFormTeacherModal(currentClass);
-                }}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-orange-100 text-[#b05e1c] font-bold hover:bg-orange-200 transition-colors shadow-sm text-sm"
-              >
-                <UserPlus className="h-4 w-4" /> {currentClass.formTeacherId || currentClass.formTeacherName ? t("cls.change_ft") : t("cls.ft")}
-              </button>
-            </div>
-          </div>
+              </div>
+            }
+          />
 
           {/* Tabs Navigation */}
           <div className="flex border-b border-gray-200">
@@ -606,32 +597,31 @@ export default function AcademicFlow() {
         /* Academic Flow Main Screen */
         <>
           {/* Header Area */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6">
-            <div className="max-w-2xl">
-              <h1 className="text-3xl sm:text-4xl font-bold text-[#053d26] mb-3">{t("cls.title")}</h1>
-              <p className="text-gray-600 text-sm leading-relaxed">
-                {t("cls.subtitle")}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              {selectedSessionId === currentSession?.id && (
+          <PageHeader
+            icon={BookOpen}
+            title={t("cls.title")}
+            subtitle={t("cls.subtitle")}
+            actions={
+              <div className="flex flex-wrap gap-3 shrink-0">
+                {selectedSessionId === currentSession?.id && (
+                  <button
+                    onClick={() => { setActiveModal('createClass'); setFormError(''); }}
+                    className="flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white text-[#053d26] font-bold hover:bg-green-50 transition-colors shadow-sm text-sm"
+                  >
+                    <Plus className="h-5 w-5" />
+                    {t("cls.add_class")}
+                  </button>
+                )}
                 <button
-                  onClick={() => { setActiveModal('createClass'); setFormError(''); }}
-                  className="flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors shadow-sm text-sm"
+                  onClick={() => { setActiveModal('subjectLibrary'); setFormError(''); }}
+                  className="flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white/10 border border-white/20 text-white font-bold hover:bg-white/20 transition-colors shadow-sm text-sm"
                 >
-                  <Plus className="h-5 w-5" />
-                  {t("cls.add_class")}
+                  <BookOpen className="h-5 w-5" />
+                  {t("cls.library")}
                 </button>
-              )}
-              <button
-                onClick={() => { setActiveModal('subjectLibrary'); setFormError(''); }}
-                className="flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white border border-gray-200 text-gray-900 font-bold hover:bg-gray-50 transition-colors shadow-sm text-sm"
-              >
-                <BookOpen className="h-5 w-5" />
-                {t("cls.library")}
-              </button>
-            </div>
-          </div>
+              </div>
+            }
+          />
 
           {/* Stats Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">

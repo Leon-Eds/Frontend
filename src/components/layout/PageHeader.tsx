@@ -17,20 +17,23 @@ export default function PageHeader({
   subtitle,
   actions,
   back,
+  className = "",
   children,
 }: {
   icon: ComponentType<{ className?: string }>;
-  eyebrow?: string;
+  eyebrow?: ReactNode;
   title: string;
   subtitle?: ReactNode;
   actions?: ReactNode;
   /** A back button before the icon: a link, or a click handler (e.g. router.back) */
   back?: { label: string; href?: string; onClick?: () => void };
+  /** Extra classes for the band, e.g. print:hidden */
+  className?: string;
   /** Optional extra row under the title, e.g. quick stats */
   children?: ReactNode;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#053d26] via-[#064a2e] to-[#0a6642] px-6 py-7 sm:px-10 sm:py-9 text-white shadow-lg shadow-green-950/15">
+    <div className={`relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#053d26] via-[#064a2e] to-[#0a6642] px-6 py-7 sm:px-10 sm:py-9 text-white shadow-lg shadow-green-950/15 ${className}`}>
       {/* Decoration */}
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
       <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-[#f0a35e]/25 blur-3xl" />
@@ -38,7 +41,7 @@ export default function PageHeader({
       <Icon aria-hidden className="pointer-events-none absolute -right-6 -bottom-10 h-48 w-48 text-white/[0.06] rotate-[-12deg]" />
 
       <div className="relative flex flex-wrap items-center justify-between gap-x-8 gap-y-6">
-        <div className="flex flex-[1_1_22rem] items-start gap-4 sm:gap-5 min-w-0">
+        <div className="flex flex-[1_1_26rem] items-start gap-4 sm:gap-5 min-w-0">
           {back &&
             (back.href ? (
               <Link href={back.href} aria-label={back.label} title={back.label} className={BACK_CLASS}>

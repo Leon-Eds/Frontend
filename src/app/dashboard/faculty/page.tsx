@@ -12,6 +12,7 @@ import TeacherMessages from '@/components/faculty/TeacherMessages';
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
 import StaffAttendanceCard from '@/components/staff-attendance/StaffAttendanceCard';
 import MyAttendanceCard from '@/components/staff-attendance/MyAttendanceCard';
+import PageHeader from "@/components/layout/PageHeader";
 export function FacultyDirectory() {
   const { t } = useLanguage();
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -222,23 +223,20 @@ export function FacultyDirectory() {
     <div className="max-w-7xl mx-auto space-y-10 pb-10">
       
       {/* Header Area */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="max-w-2xl">
-          <h1 className="text-4xl font-bold text-[#053d26] mb-3">{t("fac.title")}</h1>
-          <p className="text-gray-600 text-sm leading-relaxed">
-            {t("fac.subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-3">
+      <PageHeader
+        icon={Users}
+        title={t("fac.title")}
+        subtitle={t("fac.subtitle")}
+        actions={
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors shadow-sm shrink-0"
+            className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-[#053d26] font-bold hover:bg-green-50 transition-colors shadow-sm shrink-0"
           >
             <UserPlus className="h-5 w-5" />
             {t("fac.add")}
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

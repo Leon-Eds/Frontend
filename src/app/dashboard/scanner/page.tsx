@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, CameraOff, CheckCircle2, LogIn, LogOut, AlertCircle, Loader2, Search, ScanLine } from "lucide-react";
+import { Camera, CameraOff, CheckCircle2, LogIn, LogOut, AlertCircle, Loader2, Search, UserCheck } from "lucide-react";
 import QRScanner from "@/components/dashboard/QRScanner";
 import { attendanceApi, staffAttendanceApi, ScanResult, StaffScanResult } from "@/lib/api";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
@@ -141,7 +141,7 @@ export default function AttendanceScannerPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-12">
       <PageHeader
-        icon={ScanLine}
+        icon={UserCheck}
         title={t("layout.nav.scan_attendance")}
         subtitle={t("satt.scan_subtitle", { date: new Date().toLocaleDateString(localeFor(language), { weekday: "long", day: "numeric", month: "long" }) })}
         actions={

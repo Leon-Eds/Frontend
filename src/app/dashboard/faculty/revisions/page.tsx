@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Loader2, MessageSquare, CheckCircle2 } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, MessageSquare, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { resultApi, sessionApi, teacherPortalApi, attendanceApi } from "@/lib/api";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 interface RevisionItem {
   classId: string;
@@ -149,27 +150,13 @@ export default function FacultyRevisions() {
   return (
     <div className="space-y-8 max-w-4xl mx-auto animate-in fade-in duration-500">
       {/* Header */}
-      <div className="flex items-start gap-4">
-        <button
-          onClick={() => router.back()}
-          className="mt-1 p-2 bg-white border border-gray-200 rounded-full text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-colors shadow-sm"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-black uppercase tracking-wider rounded-full">
-              {t("fac.action_req")}
-            </span>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">
-            {t("rev.title")}
-          </h1>
-          <p className="text-sm text-gray-500 font-medium max-w-2xl">
-            {t("rev.subtitle")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={AlertCircle}
+        back={{ label: t("msg.back"), onClick: () => router.back() }}
+        eyebrow={t("fac.action_req")}
+        title={t("rev.title")}
+        subtitle={t("rev.subtitle")}
+      />
 
       {/* Revision Cards */}
       {revisions.length === 0 ? (

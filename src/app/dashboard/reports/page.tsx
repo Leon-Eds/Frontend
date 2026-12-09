@@ -17,6 +17,7 @@ import { reportApi, classApi, sessionApi } from "@/lib/api";
 import toast from "react-hot-toast";
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 // Where each report endpoint puts its rows
 const REPORT_LIST_KEYS: Record<string, string> = {
@@ -246,91 +247,93 @@ export default function ReportsHub() {
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-10">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 print:hidden">
-        <div>
-          <h1 className="text-4xl font-bold text-[#053d26] mb-2">{t("rpt.title")}</h1>
-          <p className="text-gray-600">{t("rpt.subtitle")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {allSessions.length > 0 && (
-            <select
-              value={selectedSessionId}
-              onChange={(e) => setSelectedSessionId(e.target.value)}
-              className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm appearance-none min-w-[150px]"
+      <PageHeader
+        className="print:hidden"
+        icon={FileText}
+        title={t("rpt.title")}
+        subtitle={t("rpt.subtitle")}
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            {allSessions.length > 0 && (
+              <select
+                value={selectedSessionId}
+                onChange={(e) => setSelectedSessionId(e.target.value)}
+                className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm appearance-none min-w-[150px]"
+              >
+                {allSessions.map(s => (
+                  <option key={s.id || s._id} value={s.id || s._id}>
+                    {s.name || s.sessionName || t("rpt.session")} {s.isCurrent ? t("cls.current") : ''}
+                  </option>
+                ))}
+              </select>
+            )}
+            {needsClass && classes.length > 0 && (
+              <select
+                value={selectedClassId}
+                onChange={(e) => setSelectedClassId(e.target.value)}
+                className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm appearance-none min-w-[120px]"
+              >
+                {classes.map(c => (
+                  <option key={c.id || c._id || c.classId} value={c.id || c._id || c.classId}>
+                    {c.name || c.className || t("stu.class")}
+                  </option>
+                ))}
+              </select>
+            )}
+            {needsTerm && terms.length > 0 && (
+              <select
+                value={selectedTermId}
+                onChange={(e) => setSelectedTermId(e.target.value)}
+                className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm appearance-none min-w-[150px]"
+              >
+                {terms.map(tm => (
+                  <option key={tm.id || tm._id || tm.termId} value={tm.id || tm._id || tm.termId}>
+                    {tm.name || tm.termName || (tm.termNumber ? t("rc.term_n", { n: tm.termNumber }) : t("rpt.term"))}
+                  </option>
+                ))}
+              </select>
+            )}
+            {needsDates && (
+              <div className="flex items-center gap-2">
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm"
+                />
+                <span className="text-green-100 font-bold">{t("rpt.to")}</span>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm"
+                />
+              </div>
+            )}
+            <button 
+              onClick={handlePrint}
+              className="flex items-center gap-2 px-4 py-3 rounded-xl border border-white/20 bg-white/10 text-white font-bold hover:bg-white/20 transition-colors shadow-sm"
             >
-              {allSessions.map(s => (
-                <option key={s.id || s._id} value={s.id || s._id}>
-                  {s.name || s.sessionName || t("rpt.session")} {s.isCurrent ? t("cls.current") : ''}
-                </option>
-              ))}
-            </select>
-          )}
-          {needsClass && classes.length > 0 && (
-            <select
-              value={selectedClassId}
-              onChange={(e) => setSelectedClassId(e.target.value)}
-              className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm appearance-none min-w-[120px]"
+              <Printer className="h-5 w-5" />
+              {t("common.print")}
+            </button>
+            <button 
+              onClick={handleExportExcel}
+              className="flex items-center gap-2 px-4 py-3 rounded-xl border border-white/20 bg-white/10 text-white font-bold hover:bg-white/20 transition-colors shadow-sm"
             >
-              {classes.map(c => (
-                <option key={c.id || c._id || c.classId} value={c.id || c._id || c.classId}>
-                  {c.name || c.className || t("stu.class")}
-                </option>
-              ))}
-            </select>
-          )}
-          {needsTerm && terms.length > 0 && (
-            <select
-              value={selectedTermId}
-              onChange={(e) => setSelectedTermId(e.target.value)}
-              className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm appearance-none min-w-[150px]"
+              <Download className="h-5 w-5" />
+              {t("rpt.excel")}
+            </button>
+            <button 
+              onClick={handleExportPDF}
+              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-[#053d26] font-bold hover:bg-green-50 transition-colors shadow-sm"
             >
-              {terms.map(tm => (
-                <option key={tm.id || tm._id || tm.termId} value={tm.id || tm._id || tm.termId}>
-                  {tm.name || tm.termName || (tm.termNumber ? t("rc.term_n", { n: tm.termNumber }) : t("rpt.term"))}
-                </option>
-              ))}
-            </select>
-          )}
-          {needsDates && (
-            <div className="flex items-center gap-2">
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm"
-              />
-              <span className="text-gray-400 font-bold">{t("rpt.to")}</span>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] shadow-sm"
-              />
-            </div>
-          )}
-          <button 
-            onClick={handlePrint}
-            className="flex items-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors shadow-sm"
-          >
-            <Printer className="h-5 w-5" />
-            {t("common.print")}
-          </button>
-          <button 
-            onClick={handleExportExcel}
-            className="flex items-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-[#053d26] font-bold hover:bg-[#053d26]/5 transition-colors shadow-sm"
-          >
-            <Download className="h-5 w-5" />
-            {t("rpt.excel")}
-          </button>
-          <button 
-            onClick={handleExportPDF}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors shadow-sm"
-          >
-            <FileText className="h-5 w-5" />
-            PDF
-          </button>
-        </div>
-      </div>
+              <FileText className="h-5 w-5" />
+              PDF
+            </button>
+          </div>
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Sidebar Selectors */}

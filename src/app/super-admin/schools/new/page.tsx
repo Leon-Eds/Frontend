@@ -7,9 +7,7 @@ import {
   Lock, 
   Phone, 
   MapPin, 
-  
-  ShieldCheck, 
-  ArrowLeft,
+  ShieldCheck,
   Loader2,
   CheckCircle2
 } from "lucide-react";
@@ -19,6 +17,7 @@ import { authApi } from "@/lib/api";
 import { LeonEdLogoText } from "@/components/ui/LeonEdText";
 import toast from "react-hot-toast";
 import { useLanguage, interpolate } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function RegisterNewSchool() {
   const { t } = useLanguage();
@@ -68,15 +67,12 @@ export default function RegisterNewSchool() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
-      <Link href="/super-admin/schools" className="flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-gray-900 transition-colors">
-        <ArrowLeft className="h-4 w-4" />
-        {t("snw.back")}
-      </Link>
-
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t("snw.title")}</h1>
-        <p className="text-gray-600">{interpolate(t("snw.subtitle"), { brand: <LeonEdLogoText /> })}</p>
-      </div>
+      <PageHeader
+        icon={School}
+        back={{ label: t("snw.back"), href: "/super-admin/schools" }}
+        title={t("snw.title")}
+        subtitle={interpolate(t("snw.subtitle"), { brand: <LeonEdLogoText onDark /> })}
+      />
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Basic Info */}

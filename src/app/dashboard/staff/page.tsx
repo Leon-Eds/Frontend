@@ -7,6 +7,7 @@ import { AdminIdCardModal } from '@/components/shared/IdCardPreview';
 
 import toast from 'react-hot-toast';
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function StaffDirectory() {
   const { t, tv } = useLanguage();
@@ -189,32 +190,22 @@ export default function StaffDirectory() {
   return (
     <div className="space-y-6 lg:space-y-8 animate-in fade-in duration-500 max-w-[1600px] mx-auto">
       {/* Header Section */}
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between bg-gradient-to-br from-white to-gray-50 p-6 lg:p-8 rounded-[2rem] border border-gray-100 shadow-sm relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#053d26]/5 to-[#20c997]/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
-        
-        <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/60 border border-gray-200/60 backdrop-blur-sm mb-2 shadow-sm">
-            <span className="text-xs font-bold uppercase tracking-widest text-gray-600">{t("stf.badge")}</span>
-          </div>
-          <h1 className="text-3xl lg:text-4xl font-bold tracking-tight text-gray-900">
-            {t("layout.nav.support_staff")}
-          </h1>
-          <p className="text-sm lg:text-base text-gray-500 max-w-xl leading-relaxed">
-            {t("stf.subtitle")}
-          </p>
-        </div>
-
-        <div className="relative z-10 flex items-center gap-4">
+      <PageHeader
+        icon={UserPlus}
+        eyebrow={t("stf.badge")}
+        title={t("layout.nav.support_staff")}
+        subtitle={t("stf.subtitle")}
+        actions={
           <button
             onClick={() => setShowModal(true)}
-            className="group relative inline-flex items-center gap-2 rounded-2xl bg-[#053d26] px-6 py-3.5 text-sm font-semibold text-white transition-all hover:bg-[#064e31] hover:shadow-lg hover:shadow-[#053d26]/20 overflow-hidden"
+            className="group relative inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-semibold text-[#053d26] transition-all hover:bg-green-50 hover:shadow-lg hover:shadow-[#053d26]/20 overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
             <UserPlus className="h-4 w-4 relative z-10" />
             <span className="relative z-10">{t("stf.add")}</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {error ? (
         <div className="bg-white rounded-[2rem] p-8 border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center h-[400px]">

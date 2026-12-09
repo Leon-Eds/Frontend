@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { authApi, gradingApi } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function SuperAdminSettings() {
   const { t } = useLanguage();
@@ -88,10 +89,7 @@ export default function SuperAdminSettings() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t("sst.title")}</h1>
-        <p className="text-gray-600">{t("sst.subtitle")}</p>
-      </div>
+      <PageHeader icon={Settings} title={t("sst.title")} subtitle={t("sst.subtitle")} />
 
       {message.text && (
         <div className={`p-4 rounded-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2 ${

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BookOpen, Users, Clock, ArrowRight, CheckCircle2, AlertCircle, ChevronRight, Search, Plus, Award, UserCheck, ShieldCheck, Loader2, FileSpreadsheet, Megaphone } from "lucide-react";
+import { BookOpen, Users, Clock, ArrowRight, CheckCircle2, AlertCircle, ChevronRight, Search, Plus, Award, UserCheck, ShieldCheck, Loader2, FileSpreadsheet, Megaphone, FolderKanban } from "lucide-react";
 import Link from "next/link";
 import { teacherApi, classApi, dashboardApi, teacherPortalApi, attendanceApi } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 interface ClassCardData {
   id: string;
@@ -181,19 +182,7 @@ export default function MyClasses() {
   return (
     <div className="space-y-10 max-w-7xl mx-auto animate-in fade-in duration-500 pb-10">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-[#053d26]/10 text-[#053d26] px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-              {t("myc.portal")}
-            </span>
-          </div>
-          <h1 className="text-4xl font-extrabold text-gray-900 leading-tight tracking-tight">{t("myc.title")}</h1>
-          <p className="text-gray-500 max-w-2xl leading-relaxed text-sm">
-            {t("myc.subtitle")}
-          </p>
-        </div>
-      </div>
+      <PageHeader icon={FolderKanban} eyebrow={t("myc.portal")} title={t("myc.title")} subtitle={t("myc.subtitle")} />
 
       {/* Form Class Section */}
       {formClasses.length > 0 && (

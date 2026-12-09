@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowLeft, Loader2, Lock, MessageSquare, MessagesSquare, PenSquare, Search, Send, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Lock, MessageSquare, PenSquare, Search, Send, ShieldCheck, X } from "lucide-react";
 import {
   messagingApi,
   MESSAGES_READ_EVENT,
@@ -461,7 +461,7 @@ function Messages() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-6">
       <PageHeader
-        icon={MessagesSquare}
+        icon={MessageSquare}
         eyebrow={t("msg.eyebrow")}
         title={t("msg.title")}
         subtitle={t("msg.subtitle")}

@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { Calendar, ChevronRight, AlertTriangle, CheckCircle2, Loader2, Archive, Rocket, X, Plus, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Calendar, ChevronRight, AlertTriangle, CheckCircle2, Loader2, Archive, Rocket, X, Plus, ArrowLeft, ArrowRight, CalendarClock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { sessionApi, AcademicSession, CreateSessionRequest, CreateTermRequest } from '@/lib/api';
 import { DatePicker } from '@/components/ui/form/DatePicker';
 import PromotionsManager from '@/components/dashboard/PromotionsManager';
 import { useLanguage, localeFor, interpolate, termLabel } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function SessionRollover() {
   const { t, tv, language } = useLanguage();
@@ -246,42 +247,41 @@ export default function SessionRollover() {
     <div className="max-w-7xl mx-auto space-y-10 pb-10">
 
       {/* Header Area */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="max-w-3xl">
-          <h1 className="text-4xl font-bold text-[#053d26] mb-3">{t("rol.title")}</h1>
-          <p className="text-gray-600 text-sm leading-relaxed">
-            {t("rol.subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
-          <div className="bg-gray-100 p-1 rounded-xl flex items-center overflow-x-auto max-w-full hide-scrollbar">
-            <button
-              onClick={() => setActiveTab('sessions')}
-              className={`px-4 py-2 text-sm font-bold rounded-lg transition-colors whitespace-nowrap ${
-                activeTab === 'sessions' ? 'bg-white text-[#053d26] shadow-sm' : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {t("rol.tab_sessions")}
-            </button>
-            <button
-              onClick={() => setActiveTab('promotions')}
-              className={`px-4 py-2 text-sm font-bold rounded-lg transition-colors whitespace-nowrap ${
-                activeTab === 'promotions' ? 'bg-white text-[#053d26] shadow-sm' : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {t("rol.tab_promotions")}
-            </button>
+      <PageHeader
+        icon={CalendarClock}
+        title={t("rol.title")}
+        subtitle={t("rol.subtitle")}
+        actions={
+          <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
+            <div className="bg-white/10 p-1 rounded-xl flex items-center overflow-x-auto max-w-full hide-scrollbar">
+              <button
+                onClick={() => setActiveTab('sessions')}
+                className={`px-4 py-2 text-sm font-bold rounded-lg transition-colors whitespace-nowrap ${
+                  activeTab === 'sessions' ? 'bg-white text-[#053d26] shadow-sm' : 'text-green-100 hover:text-white'
+                }`}
+              >
+                {t("rol.tab_sessions")}
+              </button>
+              <button
+                onClick={() => setActiveTab('promotions')}
+                className={`px-4 py-2 text-sm font-bold rounded-lg transition-colors whitespace-nowrap ${
+                  activeTab === 'promotions' ? 'bg-white text-[#053d26] shadow-sm' : 'text-green-100 hover:text-white'
+                }`}
+              >
+                {t("rol.tab_promotions")}
+              </button>
+            </div>
+            {activeTab === 'sessions' && (
+              <button
+                onClick={() => setShowCreateSession(true)}
+                className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-[#053d26] font-bold hover:bg-green-50 transition-colors shadow-sm shrink-0 whitespace-nowrap"
+              >
+                <Plus className="h-5 w-5" /> {t("rol.new_session")}
+              </button>
+            )}
           </div>
-          {activeTab === 'sessions' && (
-            <button
-              onClick={() => setShowCreateSession(true)}
-              className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors shadow-sm shrink-0 whitespace-nowrap"
-            >
-              <Plus className="h-5 w-5" /> {t("rol.new_session")}
-            </button>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {/* Loading / Error */}
       {isLoading ? (

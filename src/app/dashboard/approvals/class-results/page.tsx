@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { CheckCircle2, AlertCircle, Loader2, FileText, Send, UserCheck, ShieldAlert, Award, FileSpreadsheet, Download } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, FileText, Send, UserCheck, ShieldAlert, Award, FileSpreadsheet, Download, FileCheck } from "lucide-react";
 import { resultApi, sessionApi, classApi, teacherPortalApi, attendanceApi, subjectApi, dashboardApi, studentApi, scoreApi, schoolApi, reportCardApi } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
@@ -10,6 +10,7 @@ import { useGradingRules, gradeFor, remarkFor } from "@/lib/grading";
 import GradingKey from "@/components/shared/GradingKey";
 import { markOf, partsOfResult } from "@/lib/assessment";
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 function FormClassResultsInner() {
   const router = useRouter();
@@ -399,66 +400,48 @@ function FormClassResultsInner() {
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto animate-in fade-in duration-500">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <button 
-              onClick={() => router.back()}
-              className="mt-1 p-2 bg-white border border-gray-200 rounded-full text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-colors shadow-sm"
-              title={t("hub.go_back")}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m15 18-6-6 6-6"/>
-              </svg>
-            </button>
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-black uppercase tracking-wider rounded-full">
-                  {t("fcr.badge")}
+        <PageHeader
+          icon={FileCheck}
+          back={{ label: t("hub.go_back"), onClick: () => router.back() }}
+          eyebrow={t("fcr.badge")}
+          title={t("fcr.title")}
+          subtitle={t("acr.subtitle", { cls: formClass?.name || formClass?.className || t("fcr.your_class") })}
+          actions={
+            <div className="flex flex-wrap items-center gap-3">
+              {(classStatus === "Pending" || classStatus === "Submitted") && (
+                <>
+                  <button
+                    onClick={() => setIsRejectModalOpen(true)}
+                    disabled={isProcessing}
+                    className="px-4 py-2 rounded-full bg-white border border-rose-200 text-rose-600 font-bold hover:bg-rose-50 transition-all text-xs disabled:opacity-50"
+                  >
+                    {t("apr.request_rev")}
+                  </button>
+                  <button
+                    onClick={handleApprove}
+                    disabled={isProcessing}
+                    className="px-4 py-2 rounded-full bg-white text-[#053d26] font-bold hover:bg-green-50 transition-all text-xs disabled:opacity-50 shadow-md"
+                  >
+                    {isProcessing ? t("acr.processing") : t("acr.approve_results")}
+                  </button>
+                </>
+              )}
+              {classStatus === "Approved" && (
+                <span className="px-4 py-2 rounded-full bg-green-50 text-green-700 font-bold border border-green-200 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> {tv("approval", "Approved")}
                 </span>
-              </div>
-              <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">
-                {t("fcr.title")}
-              </h1>
-              <p className="text-sm text-gray-500 font-medium max-w-2xl">
-                {t("acr.subtitle", { cls: formClass?.name || formClass?.className || t("fcr.your_class") })}
-              </p>
+              )}
+              <button
+                onClick={handleDownloadResult}
+                disabled={isDownloading || !currentResult}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-all text-xs shadow-md disabled:opacity-50 print:hidden"
+              >
+                {isDownloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                {t("common.download_pdf")}
+              </button>
             </div>
-          </div>
-          
-          <div className="flex flex-wrap items-center gap-3">
-            {(classStatus === "Pending" || classStatus === "Submitted") && (
-              <>
-                <button
-                  onClick={() => setIsRejectModalOpen(true)}
-                  disabled={isProcessing}
-                  className="px-4 py-2 rounded-full bg-white border border-rose-200 text-rose-600 font-bold hover:bg-rose-50 transition-all text-xs disabled:opacity-50"
-                >
-                  {t("apr.request_rev")}
-                </button>
-                <button
-                  onClick={handleApprove}
-                  disabled={isProcessing}
-                  className="px-4 py-2 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-all text-xs disabled:opacity-50 shadow-md"
-                >
-                  {isProcessing ? t("acr.processing") : t("acr.approve_results")}
-                </button>
-              </>
-            )}
-            {classStatus === "Approved" && (
-              <span className="px-4 py-2 rounded-full bg-green-50 text-green-700 font-bold border border-green-200 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5" /> {tv("approval", "Approved")}
-              </span>
-            )}
-            <button
-              onClick={handleDownloadResult}
-              disabled={isDownloading || !currentResult}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-all text-xs shadow-md disabled:opacity-50 print:hidden"
-            >
-              {isDownloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-              {t("common.download_pdf")}
-            </button>
-          </div>
-      </div>
+          }
+        />
 
 
 

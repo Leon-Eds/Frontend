@@ -3,9 +3,10 @@
 import { useEffect, useState, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, CheckSquare, UserCheck, FileSpreadsheet, ChevronLeft, ArrowRight, ShieldCheck, Loader2, AlertCircle, Clock } from "lucide-react";
+import { BookOpen, CheckSquare, UserCheck, FileSpreadsheet, ArrowRight, Loader2, AlertCircle, Clock, FolderKanban } from "lucide-react";
 import { teacherPortalApi, dashboardApi, attendanceApi } from "@/lib/api";
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function ClassHub({ params }: { params: Promise<{ classId: string }> }) {
   const resolvedParams = use(params);
@@ -168,29 +169,12 @@ export default function ClassHub({ params }: { params: Promise<{ classId: string
     <div className="space-y-10 max-w-7xl mx-auto animate-in fade-in duration-500 pb-10">
       
       {/* Header */}
-      <div className="flex items-center gap-4">
-        <button 
-          onClick={() => router.push("/dashboard/faculty/classes")}
-          className="p-2 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="bg-[#053d26]/10 text-[#053d26] px-3 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider">
-              {t("hub.badge")}
-            </span>
-            {isFormTeacher && (
-              <span className="bg-green-100 text-green-700 px-3 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1">
-                <ShieldCheck className="h-3 w-3" /> {t("hub.form_class")}
-              </span>
-            )}
-          </div>
-          <h1 className="text-3xl font-extrabold text-gray-900">
-            {classDetails?.name || classDetails?.className || "Class"} {classDetails?.arm ? `(${classDetails.arm})` : ''}
-          </h1>
-        </div>
-      </div>
+      <PageHeader
+        icon={FolderKanban}
+        back={{ label: t("msg.back"), href: "/dashboard/faculty/classes" }}
+        eyebrow={isFormTeacher ? `${t("hub.badge")} · ${t("hub.form_class")}` : t("hub.badge")}
+        title={`${classDetails?.name || classDetails?.className || "Class"}${classDetails?.arm ? ` (${classDetails.arm})` : ""}`}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
         {/* Score Entry Card */}

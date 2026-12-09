@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Plus, Save, Trash2, BookOpen, AlertCircle, Loader2 } from "lucide-react";
+import { Plus, Save, Trash2, BookOpen, AlertCircle, Loader2, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { schemeOfWorkApi, teacherPortalApi, classApi, subjectApi, sessionApi, dashboardApi } from "@/lib/api";
 import toast from "react-hot-toast";
@@ -234,7 +234,7 @@ export default function SchemeOfWorkPage() {
       
       {/* Header */}
       <PageHeader
-        icon={BookOpen}
+        icon={FileText}
         title={t("layout.nav.scheme_of_work")}
         subtitle={t("sow.subtitle")}
         actions={

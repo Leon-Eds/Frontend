@@ -1,10 +1,11 @@
 import React from "react";
 
-export function LeonEdLogoText() {
+/** onDark: for use on the green page header, where the usual dark green would disappear */
+export function LeonEdLogoText({ onDark = false }: { onDark?: boolean } = {}) {
   return (
     <span className="font-bold">
-      <span style={{ color: '#053d26' }}>Leon</span>
-      <span style={{ color: '#b45309' }}>Ed</span>
+      <span style={{ color: onDark ? '#ffffff' : '#053d26' }}>Leon</span>
+      <span style={{ color: onDark ? '#f0a35e' : '#b45309' }}>Ed</span>
     </span>
   );
 }

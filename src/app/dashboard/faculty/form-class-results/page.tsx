@@ -10,6 +10,7 @@ import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvid
 import { useGradingRules, gradeFor, remarkFor } from "@/lib/grading";
 import GradingKey from "@/components/shared/GradingKey";
 import { markOf, partsOfResult } from "@/lib/assessment";
+import PageHeader from "@/components/layout/PageHeader";
 
 function FormClassResultsInner() {
   const router = useRouter();
@@ -602,63 +603,43 @@ function FormClassResultsInner() {
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto animate-in fade-in duration-500">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
+      <PageHeader
+        icon={Award}
+        back={{ label: t("hub.go_back"), onClick: () => router.back() }}
+        eyebrow={t("fcr.badge")}
+        title={t("fcr.title")}
+        subtitle={t("fcr.subtitle", { cls: formClass?.name || formClass?.className || t("fcr.your_class") })}
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
             <button 
-              onClick={() => router.back()}
-              className="mt-1 p-2 bg-white border border-gray-200 rounded-full text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-colors shadow-sm"
-              title={t("hub.go_back")}
+              onClick={openEditModal}
+              disabled={!currentResult}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold transition-all text-xs shadow-sm bg-blue-100 text-blue-800 hover:bg-green-200 print:hidden"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m15 18-6-6 6-6"/>
-              </svg>
+              <Edit className="h-3.5 w-3.5" />
+              {t("fcr.edit_meta")}
             </button>
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-black uppercase tracking-wider rounded-full">
-                  {t("fcr.badge")}
-                </span>
-              </div>
-              <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">
-                {t("fcr.title")}
-              </h1>
-              <p className="text-sm text-gray-500 font-medium max-w-2xl">
-                {t("fcr.subtitle", { cls: formClass?.name || formClass?.className || t("fcr.your_class") })}
-              </p>
-            </div>
+
+            <button 
+              onClick={handleToggleEditing}
+              disabled={isTogglingLock || !formClass}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold transition-all text-xs shadow-sm disabled:opacity-50 ${isResultEditingActive ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-green-100 text-green-800 hover:bg-green-200'}`}
+            >
+              {isTogglingLock ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : (isResultEditingActive ? <ShieldAlert className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />)}
+              {isResultEditingActive ? t("fcr.lock") : t("fcr.unlock")}
+            </button>
+
+            <button 
+              onClick={handleSubmitToAdmin}
+              disabled={isSubmitting || results.length === 0 || classStatus === "Submitted" || classStatus === "Approved"}
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-[#053d26] font-semibold hover:bg-green-50 transition-all text-xs shadow-md disabled:opacity-50"
+            >
+              {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+              {isSubmitting ? t("re.submitting_btn") : (classStatus === "Submitted" || classStatus === "Approved") ? t("fcr.submitted") : t("fcr.submit")}
+            </button>
           </div>
-
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={openEditModal}
-            disabled={!currentResult}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold transition-all text-xs shadow-sm bg-blue-100 text-blue-800 hover:bg-green-200 print:hidden"
-          >
-            <Edit className="h-3.5 w-3.5" />
-            {t("fcr.edit_meta")}
-          </button>
-
-          <button 
-            onClick={handleToggleEditing}
-            disabled={isTogglingLock || !formClass}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold transition-all text-xs shadow-sm disabled:opacity-50 ${isResultEditingActive ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-green-100 text-green-800 hover:bg-green-200'}`}
-          >
-            {isTogglingLock ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : (isResultEditingActive ? <ShieldAlert className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />)}
-            {isResultEditingActive ? t("fcr.lock") : t("fcr.unlock")}
-          </button>
-
-          <button 
-            onClick={handleSubmitToAdmin}
-            disabled={isSubmitting || results.length === 0 || classStatus === "Submitted" || classStatus === "Approved"}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#053d26] text-white font-semibold hover:bg-[#042c1b] transition-all text-xs shadow-md disabled:opacity-50"
-          >
-            {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-            {isSubmitting ? t("re.submitting_btn") : (classStatus === "Submitted" || classStatus === "Approved") ? t("fcr.submitted") : t("fcr.submit")}
-          </button>
-
-
-        </div>
-      </div>
+        }
+      />
 
       {validationErrors.length > 0 && (
         <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 mb-6">

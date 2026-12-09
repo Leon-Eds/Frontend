@@ -17,12 +17,14 @@ import {
   Building2,
   CreditCard,
   Users,
-  X
+  X,
+  School
 } from "lucide-react";
 import Link from "next/link";
 import { LeonEdLogoText } from "@/components/ui/LeonEdText";
 import toast from "react-hot-toast";
 import { useLanguage, interpolate } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function SchoolsManagement() {
   const { t, tv } = useLanguage();
@@ -226,26 +228,25 @@ export default function SchoolsManagement() {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t("sas.title")}</h1>
-          <p className="text-gray-600">
-            {interpolate(t("sas.subtitle"), { brand: <LeonEdLogoText /> })}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2.5 rounded-xl font-bold hover:bg-gray-50 transition-all shadow-sm">
-            <Filter className="h-4 w-4" />
-            {t("sas.filter")}
-          </button>
-          <Link 
-            href="/super-admin/schools/new"
-            className="flex items-center gap-2 bg-[#053d26] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-[#042c1b] transition-all shadow-md"
-          >
-            {t("sas.add")}
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        icon={School}
+        title={t("sas.title")}
+        subtitle={interpolate(t("sas.subtitle"), { brand: <LeonEdLogoText onDark /> })}
+        actions={
+          <>
+            <button className="flex items-center gap-2 bg-white/10 border border-white/20 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-white/20 transition-all shadow-sm">
+              <Filter className="h-4 w-4" />
+              {t("sas.filter")}
+            </button>
+            <Link 
+              href="/super-admin/schools/new"
+              className="flex items-center gap-2 bg-white text-[#053d26] px-5 py-2.5 rounded-xl font-bold hover:bg-green-50 transition-all shadow-md"
+            >
+              {t("sas.add")}
+            </Link>
+          </>
+        }
+      />
 
       <div className="bg-white rounded-[2rem] p-4 shadow-sm border border-gray-100">
         <form onSubmit={handleSearch} className="relative">

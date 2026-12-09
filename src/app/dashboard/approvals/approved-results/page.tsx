@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import toast from 'react-hot-toast';
-import { BookOpen, AlertCircle, FileText, Download, Loader2, ChevronLeft, ChevronRight, CheckCircle2 } from "lucide-react";
+import { BookOpen, AlertCircle, FileText, Download, Loader2, ChevronLeft, ChevronRight, CheckCircle2, FileCheck } from "lucide-react";
 import { resultApi, sessionApi, classApi, schoolApi, studentApi } from "@/lib/api";
 import Image from "next/image";
 import { show, subjectPosition, formatAverage, ordinal } from "@/lib/result-display";
@@ -11,6 +11,7 @@ import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvid
 import { useGradingRules, gradeFor, remarkFor } from "@/lib/grading";
 import GradingKey from "@/components/shared/GradingKey";
 import { markOf, partsOfResult } from "@/lib/assessment";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function ApprovedResults() {
   const router = useRouter();
@@ -258,18 +259,7 @@ export default function ApprovedResults() {
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <div className="space-y-2">
-            <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">
-              {t("aar.title")}
-            </h1>
-            <p className="text-sm text-gray-500 font-medium max-w-2xl">
-              {t("aar.subtitle")}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader icon={FileCheck} title={t("aar.title")} subtitle={t("aar.subtitle")} />
 
       <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-4 items-center">
         <div className="w-full sm:w-1/2">

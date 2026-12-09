@@ -18,10 +18,12 @@ import {
   Database,
   ShieldAlert,
   GraduationCap,
-  Briefcase
+  Briefcase,
+  ShieldCheck
 } from "lucide-react";
 import Link from "next/link";
 import { useLanguage, interpolate } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 const getSeededGradient = (name: string) => {
   const gradients = [
@@ -254,38 +256,30 @@ export default function SuperAdminDashboard() {
 
       <div className="relative z-10 space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         {/* Command Center Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-gray-200/50">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#053d26]/5 border border-[#053d26]/10 mb-4 backdrop-blur-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#053d26] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#053d26]"></span>
-              </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#053d26]">{t("sao.badge")}</span>
-            </div>
-            <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight flex items-center gap-4">
-              {t("layout.nav.platform_overview")}
-            </h1>
-            <p className="text-sm text-gray-500 font-medium mt-3 flex items-center gap-2">
-              {interpolate(t("sao.welcome"), { name: <span className="font-extrabold text-gray-800">{user?.name}</span> })}
-              <span className="text-gray-300">•</span>
-              <span className="inline-flex items-center gap-1.5 font-extrabold text-rose-700 bg-rose-50 border border-rose-100/50 px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shadow-sm">
+        <PageHeader
+          icon={ShieldCheck}
+          eyebrow={t("sao.badge")}
+          title={t("layout.nav.platform_overview")}
+          subtitle={
+            <span className="flex flex-wrap items-center gap-2">
+              {interpolate(t("sao.welcome"), { name: <span className="font-extrabold text-white">{user?.name}</span> })}
+              <span className="inline-flex items-center gap-1.5 font-extrabold text-rose-700 bg-rose-50 px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">
                 <ShieldAlert className="h-3 w-3" />
                 {t("sao.root")}
               </span>
-            </p>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
+            </span>
+          }
+          actions={
             <Link
               href="/super-admin/schools/new"
-              className="group relative flex items-center gap-2 bg-gradient-to-br from-[#053d26] to-[#042c1b] text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-[0.1em] overflow-hidden transition-all duration-300 shadow-[0_8px_30px_rgba(5,61,38,0.25)] hover:shadow-[0_12px_40px_rgba(5,61,38,0.4)] hover:-translate-y-0.5 active:translate-y-0"
+              className="group relative flex items-center gap-2 bg-white text-[#053d26] px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-[0.1em] overflow-hidden transition-all duration-300 shadow-[0_8px_30px_rgba(5,61,38,0.25)] hover:shadow-[0_12px_40px_rgba(5,61,38,0.4)] hover:-translate-y-0.5 active:translate-y-0"
             >
               <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
               <Plus className="h-5 w-5 relative z-10" />
               <span className="relative z-10">{t("sao.register")}</span>
             </Link>
-          </div>
-        </div>
+          }
+        />
 
         <LiveSubscriptionsNotice />
 

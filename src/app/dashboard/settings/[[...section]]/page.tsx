@@ -8,6 +8,7 @@ import { IdCardPreviewModal } from "@/components/shared/IdCardPreview";
 import { useLanguage, Language, languages, localeFor } from "@/components/LanguageProvider";
 import SignaturePad from "@/components/shared/SignaturePad";
 import MessagingSettings from "@/components/settings/MessagingSettings";
+import PageHeader from "@/components/layout/PageHeader";
 
 type SettingsSection = 'school' | 'profile' | 'notifications' | 'messaging' | 'security' | 'appearance' | 'localization' | 'advanced' | 'financeSetup' | 'grading' | 'assessment' | null;
 
@@ -578,14 +579,7 @@ export default function SettingsPage() {
       {activeSection === null ? (
         <>
           {/* Header */}
-          <div className="max-w-3xl mb-10">
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#053d26] to-[#b05e1c] dark:from-green-400 dark:to-orange-400 mb-4 tracking-tight">
-              {t("set.title")}
-            </h1>
-            <p className="text-gray-500 dark:text-gray-400 text-base leading-relaxed max-w-2xl">
-              {t("set.subtitle")}
-            </p>
-          </div>
+          <PageHeader icon={Settings} title={t("set.title")} subtitle={t("set.subtitle")} />
 
           {/* Settings Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">

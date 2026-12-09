@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CreditCard, Download, Search, AlertCircle, Loader2 } from "lucide-react";
+import { CreditCard, Download, Search, AlertCircle, Loader2, Banknote } from "lucide-react";
 import { DataTable, Column } from "@/components/ui/DataTable";
 import { getAuthHeaders, API_BASE_URL } from "@/lib/api";
 import { useLanguage, localeFor } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 
 export default function PaymentsPage() {
@@ -119,16 +120,17 @@ export default function PaymentsPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-10 px-4 sm:px-6 lg:px-8 pt-4">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-          <h1 className="text-3xl font-black text-gray-900 mb-2">{t("layout.nav.payment_logs")}</h1>
-          <p className="text-gray-500 font-medium">{t("sap.subtitle")}</p>
-        </div>
-        <button className="flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors shadow-sm">
-          <Download className="h-4 w-4" />
-          {t("common.export_csv")}
-        </button>
-      </div>
+      <PageHeader
+        icon={Banknote}
+        title={t("layout.nav.payment_logs")}
+        subtitle={t("sap.subtitle")}
+        actions={
+          <button className="flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 border border-white/20 text-white font-bold hover:bg-white/20 transition-colors shadow-sm">
+            <Download className="h-4 w-4" />
+            {t("common.export_csv")}
+          </button>
+        }
+      />
 
       <div className="bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgba(0,0,0,0.02)] border border-gray-100">
         <div className="flex justify-between items-center mb-6">

@@ -10,7 +10,8 @@ import DataTable from "@/components/dashboard/DataTable";
 import SetupGuide from "@/components/dashboard/SetupGuide";
 import GradingGuidePopup from "@/components/dashboard/GradingGuidePopup";
 import { useLanguage } from "@/components/LanguageProvider";
-import { GraduationCap, Users, FileText, UserPlus, FileOutput, Plus, Loader2, BookOpen, Calendar, Settings, CreditCard, X } from "lucide-react";
+import { GraduationCap, Users, FileText, UserPlus, FileOutput, Plus, Loader2, BookOpen, Calendar, Settings, CreditCard, X, LayoutDashboard } from "lucide-react";
+import PageHeader from "@/components/layout/PageHeader";
 
 const AVAILABLE_SHORTCUTS = [
   { id: 'new-student', title: 'dash.sc.new_student', desc: 'dash.sc.new_student_d', href: '/dashboard/students/new', color: 'bg-[#053d26]', iconBg: 'bg-white/10', iconColor: 'text-white', icon: UserPlus, titleColor: 'text-white', descColor: 'text-green-200' },
@@ -194,12 +195,11 @@ export default function DashboardOverview() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Welcome Section */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t("dash.title")}</h1>
-        <p className="text-gray-600">
-          {welcomePre}<span className="text-[#b05e1c] font-semibold">{termLabel}</span>{welcomePost}
-        </p>
-      </div>
+      <PageHeader
+        icon={LayoutDashboard}
+        title={t("dash.title")}
+        subtitle={<>{welcomePre}<span className="text-[#f0a35e] font-semibold">{termLabel}</span>{welcomePost}</>}
+      />
 
       {/* Warning if no teachers created */}
       {user?.role !== "SuperAdmin" && totalTeachers === 0 && (

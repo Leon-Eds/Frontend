@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useCallback } from "react";
 import toast from 'react-hot-toast';
-import { CheckCircle2, AlertCircle, RefreshCw, Eye, Calendar, Sparkles, TrendingUp, ArrowRight, Clock, FileText, Loader2 } from "lucide-react";
+import { CheckCircle2, AlertCircle, RefreshCw, Eye, Calendar, Sparkles, TrendingUp, ArrowRight, Clock, FileText, Loader2, FileCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { resultApi, classApi, sessionApi } from "@/lib/api";
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 interface PendingSubmission {
   id: string;
@@ -393,12 +394,7 @@ export default function ResultsApproval() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header Section */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t("apr.title")}</h1>
-        <p className="text-gray-500 max-w-3xl leading-relaxed text-sm">
-          {t("apr.subtitle")}
-        </p>
-      </div>
+      <PageHeader icon={FileCheck} title={t("apr.title")} subtitle={t("apr.subtitle")} />
 
       {/* Overview stats cards */}
       <div className="grid grid-cols-1 gap-6">

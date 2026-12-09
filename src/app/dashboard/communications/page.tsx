@@ -25,6 +25,7 @@ import {
 import { announcementApi, studentApi, teacherApi, classApi } from "@/lib/api";
 import { useAnnouncementsRefresh } from "@/hooks/useAnnouncementsRefresh";
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 interface Announcement {
   id: string;
@@ -240,18 +241,12 @@ export default function BroadcastHub() {
   return (
     <div className="max-w-7xl mx-auto space-y-8 text-gray-900 pb-12">
       {/* Title Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-2 border-b border-gray-100">
-        <div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-widest text-[#053d26] bg-[#053d26]/5 border border-[#053d26]/10 mb-3">
-            <Megaphone className="h-3 w-3" />
-            {t("com.badge")}
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">{t("layout.nav.broadcast_hub")}</h1>
-          <p className="text-sm text-gray-500 font-medium mt-1">
-            {interpolate(t("com.subtitle"), { zero: <span className="text-[#053d26] font-bold">{t("com.zero")}</span> })}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={Megaphone}
+        eyebrow={t("com.badge")}
+        title={t("layout.nav.broadcast_hub")}
+        subtitle={interpolate(t("com.subtitle"), { zero: <span className="text-white font-bold">{t("com.zero")}</span> })}
+      />
 
       {/* Tabs Switcher */}
       <div className="flex gap-2 p-1.5 bg-gray-100/60 rounded-2xl w-fit shrink-0 border border-gray-200/50">

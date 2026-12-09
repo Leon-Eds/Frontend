@@ -12,6 +12,7 @@ import { studentApi, promotionApi, classApi, classLabel, Student, UpdateStudentR
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function StudentsPage() {
   const router = useRouter();
@@ -301,21 +302,20 @@ export default function StudentsPage() {
     <div className="max-w-7xl mx-auto space-y-10 pb-10">
       
       {/* Header Area */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="max-w-2xl">
-          <h1 className="text-4xl font-bold text-[#053d26] mb-3">{t("stu.title")}</h1>
-          <p className="text-gray-600 text-sm leading-relaxed">
-            {t("stu.subtitle")}
-          </p>
-        </div>
-        <Link
-          href="/dashboard/students/new"
-          className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#053d26] text-white font-bold hover:bg-[#042c1b] transition-colors shadow-sm shrink-0"
-        >
-          <UserPlus className="h-5 w-5" />
-          {t("stu.add")}
-        </Link>
-      </div>
+      <PageHeader
+        icon={GraduationCap}
+        title={t("stu.title")}
+        subtitle={t("stu.subtitle")}
+        actions={
+          <Link
+            href="/dashboard/students/new"
+            className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-[#053d26] font-bold hover:bg-green-50 transition-colors shadow-sm shrink-0"
+          >
+            <UserPlus className="h-5 w-5" />
+            {t("stu.add")}
+          </Link>
+        }
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
