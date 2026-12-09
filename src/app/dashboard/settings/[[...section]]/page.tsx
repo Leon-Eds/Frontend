@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Settings, Bell, Lock, Palette, Globe, Building2, Save, Loader2, AlertCircle, CheckCircle2, X, Key, Download, Activity, Sun, Moon, RefreshCw, Check, CreditCard, Camera, Banknote, UserCircle, PenTool, Award, ListOrdered } from "lucide-react";
+import { Settings, Bell, Lock, Palette, Globe, Building2, Save, Loader2, AlertCircle, CheckCircle2, X, Key, Download, Activity, Sun, Moon, RefreshCw, Check, CreditCard, Camera, Banknote, UserCircle, PenTool, Award, ListOrdered, MessageSquare } from "lucide-react";
 import { authApi, studentApi, schoolApi, uploadToCloudinary, teacherPortalApi, idCardApi } from "@/lib/api";
 import { IdCardPreviewModal } from "@/components/shared/IdCardPreview";
 import { useLanguage, Language, languages, localeFor } from "@/components/LanguageProvider";
 import SignaturePad from "@/components/shared/SignaturePad";
+import MessagingSettings from "@/components/settings/MessagingSettings";
 
-type SettingsSection = 'school' | 'profile' | 'notifications' | 'security' | 'appearance' | 'localization' | 'advanced' | 'financeSetup' | 'grading' | 'assessment' | null;
+type SettingsSection = 'school' | 'profile' | 'notifications' | 'messaging' | 'security' | 'appearance' | 'localization' | 'advanced' | 'financeSetup' | 'grading' | 'assessment' | null;
 
 const THEMES = [
   { id: 'forest', label: 'Forest', colors: ['#053d26', '#047857', '#34d399'] },
@@ -553,6 +554,7 @@ export default function SettingsPage() {
     { id: 'grading' as const, href: '/dashboard/grading', icon: Award, title: t('set.sec.grading'), description: t('set.sec.grading_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
     { id: 'assessment' as const, href: '/dashboard/assessment', icon: ListOrdered, title: t('set.sec.assessment'), description: t('set.sec.assessment_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
     { id: 'notifications' as const, icon: Bell, title: t('layout.notif.title'), description: t('set.sec.notifications_d'), color: 'bg-gradient-to-br from-amber-500 to-[#b05e1c] text-white shadow-lg shadow-orange-900/20' },
+    { id: 'messaging' as const, icon: MessageSquare, title: t('set.msg.title'), description: t('set.sec.messaging_d'), color: 'bg-gradient-to-br from-amber-500 to-[#b05e1c] text-white shadow-lg shadow-orange-900/20' },
     { id: 'security' as const, icon: Lock, title: t('set.sec.security'), description: t('set.sec.security_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
     { id: 'appearance' as const, icon: Palette, title: t('set.sec.appearance'), description: t('set.sec.appearance_d'), color: 'bg-gradient-to-br from-amber-500 to-[#b05e1c] text-white shadow-lg shadow-orange-900/20' },
     { id: 'localization' as const, icon: Globe, title: t('set.sec.localization'), description: t('set.sec.localization_d'), color: 'bg-gradient-to-br from-[#0a6642] to-[#053d26] text-white shadow-lg shadow-green-900/20' },
@@ -916,6 +918,8 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+
+      {activeSection === 'messaging' && <MessagingSettings onClose={() => setActiveSection(null)} />}
 
       {activeSection === 'notifications' && (
         <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100 animate-in fade-in slide-in-from-top-2">

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Search as SearchIcon, Bell as BellIcon, HelpCircle as HelpIcon, Menu as MenuIcon, LogOut, Home } from "lucide-react";
+import { Search as SearchIcon, Bell as BellIcon, HelpCircle as HelpIcon, Menu as MenuIcon, LogOut, Home, MessageSquare } from "lucide-react";
 import { useLanguage, LanguageSelector } from "@/components/LanguageProvider";
 import NotificationsPopover from "./NotificationsPopover";
+import { useUnreadMessages } from "./useUnreadMessages";
 import { authApi } from "@/lib/api";
 
 interface HeaderProps {
@@ -18,6 +19,7 @@ export default function Header({ onMenuToggle, isStudent }: HeaderProps) {
   const [userName, setUserName] = useState("Admin");
   const [role, setRole] = useState<string | null>(null);
   const [userImage, setUserImage] = useState<string | null>(null);
+  const unreadMessages = useUnreadMessages();
 
   useEffect(() => {
     const loadUserData = () => {
@@ -125,6 +127,22 @@ export default function Header({ onMenuToggle, isStudent }: HeaderProps) {
 
         {!isStudent && (
           <NotificationsPopover />
+        )}
+
+        {isStudent && (
+          <Link
+            href="/dashboard/messages"
+            aria-label={t("layout.nav.messages")}
+            className="relative flex items-center gap-2 rounded-full px-2 py-1 text-sm font-semibold text-gray-600 hover:text-[#053d26] transition-colors"
+          >
+            <MessageSquare className="h-5 w-5" />
+            <span className="hidden sm:inline">{t("layout.nav.messages")}</span>
+            {unreadMessages > 0 && (
+              <span className="absolute -top-1 left-4 min-w-[18px] rounded-full bg-red-500 px-1.5 text-center text-[10px] font-bold leading-[18px] text-white">
+                {unreadMessages}
+              </span>
+            )}
+          </Link>
         )}
 
         <Link href="/support" className="text-gray-500 hover:text-gray-900 transition-colors p-1 hidden sm:block">

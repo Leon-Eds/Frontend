@@ -2617,3 +2617,117 @@ export const publicApi = {
     return handleResponse(res);
   },
 };
+
+// ─── Messages ──────────────────────────────────────────────────────────
+
+export type MessagingRole = 'SchoolAdmin' | 'Teacher' | 'Bursar' | 'AttendanceOfficer' | 'Student';
+
+/** How the other person is connected to the signed-in user; the page turns it into words. */
+export interface RelationshipTag {
+  role: MessagingRole;
+  subjects?: string[];
+  formTeacher?: boolean;
+  formClasses?: string[];
+  className?: string | null;
+  yourFormClass?: boolean;
+}
+
+export interface MessagePerson {
+  id: string;
+  name: string;
+  avatarUrl: string;
+  tag: RelationshipTag | null;
+}
+
+export interface ChatMessage {
+  id: string;
+  senderId: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface ConversationSummary {
+  id: string;
+  other: MessagePerson;
+  lastMessage: ChatMessage | null;
+  lastMessageAt: string;
+  unread: number;
+}
+
+export type MessageBlockedReason = 'not_allowed' | 'replies_off' | 'link_ended' | 'inactive';
+
+export interface ConversationDetail {
+  id: string;
+  other: MessagePerson;
+  canReply: boolean;
+  blockedReason: MessageBlockedReason | null;
+  messages: ChatMessage[];
+  hasMore: boolean;
+}
+
+export interface MessageContact extends MessagePerson {
+  conversationId: string | null;
+}
+
+export interface MessagingSettings {
+  studentRepliesToAdmin: boolean;
+  parentEmails: boolean;
+}
+
+/** Fired after a conversation is read, so the sidebar badge updates at once. */
+export const MESSAGES_READ_EVENT = 'leoned_messages_read';
+
+export const messagingApi = {
+  getConversations: async (): Promise<ConversationSummary[]> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/messages/conversations`, { headers: getAuthHeaders() });
+    return handleResponse<ConversationSummary[]>(res);
+  },
+  getUnreadCount: async (): Promise<number> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/messages/unread-count`, { headers: getAuthHeaders() });
+    return (await handleResponse<{ count: number }>(res)).count;
+  },
+  getContacts: async (q = ''): Promise<MessageContact[]> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/messages/contacts?q=${encodeURIComponent(q)}`, { headers: getAuthHeaders() });
+    return handleResponse<MessageContact[]>(res);
+  },
+  getConversation: async (id: string, before?: string): Promise<ConversationDetail> => {
+    const qs = before ? `?before=${encodeURIComponent(before)}` : '';
+    const res = await fetchWithTimeout(`${API_BASE_URL}/messages/conversations/${id}${qs}`, { headers: getAuthHeaders() });
+    return handleResponse<ConversationDetail>(res);
+  },
+  startConversation: async (recipientId: string, body: string) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/messages/conversations`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ recipientId, body }),
+    });
+    return handleResponse<{ conversationId: string; message: ChatMessage }>(res);
+  },
+  send: async (conversationId: string, body: string) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/messages/conversations/${conversationId}/messages`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ body }),
+    });
+    return handleResponse<{ conversationId: string; message: ChatMessage }>(res);
+  },
+  markRead: async (conversationId: string) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/messages/conversations/${conversationId}/read`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<{ read: boolean }>(res);
+  },
+  getSettings: async (): Promise<MessagingSettings> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/messages/settings`, { headers: getAuthHeaders() });
+    return handleResponse<MessagingSettings>(res);
+  },
+  updateSettings: async (data: Partial<MessagingSettings>): Promise<MessagingSettings> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/messages/settings`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse<MessagingSettings>(res);
+  },
+};

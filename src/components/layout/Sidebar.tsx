@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { schoolApi, resultApi, authApi, bursarApi, sessionApi, attendanceApi, teacherPortalApi, idCardApi } from "@/lib/api";
+import { useUnreadMessages } from "./useUnreadMessages";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LeonEdLogoText } from "@/components/ui/LeonEdText";
 import { 
@@ -32,7 +33,8 @@ import {
   Megaphone,
   UserCheck,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  MessageSquare
 } from "lucide-react";
 
 const schoolNavigation = [
@@ -55,6 +57,7 @@ const adminNavigation = [
   { name: "Admin approval", key: "layout.nav.admin_approval", href: "/dashboard/approvals", icon: FileCheck },
   { name: "Reports Hub", key: "layout.nav.reports_hub", href: "/dashboard/reports", icon: FileText },
   { name: "Broadcast hub", key: "layout.nav.broadcast_hub", href: "/dashboard/communications", icon: Megaphone },
+  { name: "Messages", key: "layout.nav.messages", href: "/dashboard/messages", icon: MessageSquare },
   { name: "ID Cards", key: "layout.nav.id_cards", href: "/dashboard/id-cards", icon: CreditCard },
 ];
 
@@ -63,6 +66,7 @@ const facultyNavigation = [
   { name: "My Classes", key: "layout.nav.my_classes", href: "/dashboard/faculty/classes", icon: FolderKanban },
   { name: "Revisions", key: "layout.nav.revisions", href: "/dashboard/faculty/revisions", icon: AlertCircle },
   { name: "Scheme of Work", key: "layout.nav.scheme_of_work", href: "/dashboard/faculty/scheme-of-work", icon: FileText },
+  { name: "Messages", key: "layout.nav.messages", href: "/dashboard/messages", icon: MessageSquare },
 ];
 
 const studentNavigation = [
@@ -70,15 +74,18 @@ const studentNavigation = [
   { name: "My Results", key: "layout.nav.my_results", href: "/dashboard/student-portal", icon: GraduationCap },
   { name: "Fee Clearance", key: "layout.nav.fee_clearance", href: "/dashboard/student-portal", icon: Banknote },
   { name: "Attendance", key: "layout.nav.attendance", href: "/dashboard/student-portal", icon: UserCheck },
+  { name: "Messages", key: "layout.nav.messages", href: "/dashboard/messages", icon: MessageSquare },
 ];
 
 const attendanceOfficerNavigation = [
   { name: "Scan Attendance", key: "layout.nav.scan_attendance", href: "/dashboard/scanner", icon: UserCheck },
+  { name: "Messages", key: "layout.nav.messages", href: "/dashboard/messages", icon: MessageSquare },
 ];
 
 const bursarNavigation = [
   { name: "Fee Approvals", key: "layout.nav.fee_approvals", href: "/dashboard/bursar", icon: DollarSign },
   { name: "Fee Structures", key: "layout.nav.fee_structures", href: "/dashboard/finance/setup", icon: Settings },
+  { name: "Messages", key: "layout.nav.messages", href: "/dashboard/messages", icon: MessageSquare },
 ];
 
 const superAdminNavigation = [
@@ -105,6 +112,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
   const [pendingFeesCount, setPendingFeesCount] = useState<number>(0);
   const [pendingRevisionsCount, setPendingRevisionsCount] = useState<number>(0);
   const [unseenCardPaymentsCount, setUnseenCardPaymentsCount] = useState<number>(0);
+  const unreadMessagesCount = useUnreadMessages();
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -377,6 +385,11 @@ export default function Sidebar({ onClose }: SidebarProps) {
               {item.href === "/super-admin/id-cards" && unseenCardPaymentsCount > 0 && (
                 <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.6)] ${isActive ? "bg-white text-[#095838] shadow-white/60" : "bg-red-500 text-white"}`}>
                   {unseenCardPaymentsCount}
+                </span>
+              )}
+              {item.href === "/dashboard/messages" && unreadMessagesCount > 0 && (
+                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${isActive ? "bg-white text-[#095838]" : "bg-red-500 text-white"}`}>
+                  {unreadMessagesCount}
                 </span>
               )}
               {item.href === "/dashboard/faculty/revisions" && pendingRevisionsCount > 0 && (
