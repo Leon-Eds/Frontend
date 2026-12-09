@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, type ReactNode } from "react";
 import toast from 'react-hot-toast';
-import { Eye, Search, Filter, Download, MoreVertical, CreditCard, Wallet, ArrowUpRight, ArrowDownRight, Printer, AlertCircle, Loader2, RotateCw, Lock, UploadCloud, Plus, Mail, Check, FileText, X, Settings2, XCircle, CheckCircle, ExternalLink, History } from "lucide-react";
+import { Eye, Search, Filter, Download, MoreVertical, CreditCard, Wallet, ArrowUpRight, ArrowDownRight, Printer, AlertCircle, Loader2, RotateCw, Lock, UploadCloud, Plus, Mail, Check, FileText, X, Settings2, XCircle, CheckCircle, ExternalLink, History, DollarSign } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { studentApi, sessionApi, bursarApi, dashboardApi, uploadToCloudinary, feeStructureApi, FeeTermSummary } from "@/lib/api";
 import { useLanguage, localeFor, interpolate, termLabel } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
 
 interface StudentRegistry {
   id: string;
@@ -20,7 +21,8 @@ interface StudentRegistry {
   classLevel?: string;
 }
 
-export default function FeeClearanceDashboard() {
+/** belowHeader: optional content shown right under the page header (e.g. the bursar's attendance card) */
+export default function FeeClearanceDashboard({ belowHeader }: { belowHeader?: ReactNode } = {}) {
   const { t, tv, language } = useLanguage();
   const router = useRouter();
 
@@ -562,38 +564,37 @@ export default function FeeClearanceDashboard() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-12 relative">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold text-gray-900 leading-tight">{t("dash.sc.fee_clearance")}</h1>
-          <div className="flex items-center gap-4">
-            <p className="text-gray-500 leading-relaxed text-sm">
-              {t("fee.subtitle")}
-            </p>
-            <div className="h-4 w-px bg-gray-300 hidden md:block"></div>
-            <Link 
+      <PageHeader
+        icon={DollarSign}
+        title={t("dash.sc.fee_clearance")}
+        subtitle={t("fee.subtitle")}
+        actions={
+          <>
+            <Link
               href="/dashboard/finance/setup"
-              className="text-[#053d26] text-sm font-bold hover:underline flex items-center gap-1"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/20 text-white text-sm font-bold hover:bg-white/20 transition-colors"
             >
               <Settings2 className="w-4 h-4" />
               {t("fee.setup")}
             </Link>
-          </div>
-        </div>
+            <div className="relative w-full sm:w-72">
+              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                <Search className="h-5 w-5 text-gray-400" />
+              </div>
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                aria-label={t("fee.search_ph")}
+                className="block w-full rounded-full border border-white/20 bg-white py-2.5 pl-12 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#f0a35e]"
+                placeholder={t("fee.search_ph")}
+              />
+            </div>
+          </>
+        }
+      />
 
-        {/* Local Search input */}
-        <div className="relative flex-1 max-w-sm">
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-            <Search className="h-5 w-5 text-gray-400" />
-          </div>
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="block w-full rounded-full border border-gray-200 bg-white py-2.5 pl-12 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#053d26] focus:border-transparent transition-colors"
-            placeholder={t("fee.search_ph")}
-          />
-        </div>
-      </div>
+      {belowHeader}
 
 
 

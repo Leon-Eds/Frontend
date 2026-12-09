@@ -9,6 +9,8 @@ import { Step2GuardianInfo } from './Step2GuardianInfo';
 import { Step3AcademicPlacement } from './Step3AcademicPlacement';
 import { Step4Success } from './Step4Success';
 import { useLanguage } from "@/components/LanguageProvider";
+import PageHeader from "@/components/layout/PageHeader";
+import { GraduationCap } from "lucide-react";
 
 export const StudentEnrollmentWizard = () => {
   const router = useRouter();
@@ -95,16 +97,13 @@ export const StudentEnrollmentWizard = () => {
   return (
     <div className="w-full max-w-6xl mx-auto">
       {/* Top Header Section inside the page (optional, matches design) */}
-      <div className="mb-8">
-        <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-          <button onClick={() => router.push('/dashboard')} className="hover:text-gray-900 transition-colors">{t("layout.nav.dashboard")}</button>
-          <span>&rsaquo;</span>
-          <button onClick={() => router.push('/dashboard/students')} className="font-semibold text-gray-900 hover:text-[#b05e1c] transition-colors">{t("layout.nav.students")}</button>
-          <span>&rsaquo;</span>
-          <span>{t("stu.add")}</span>
-        </div>
-        <h1 className="text-3xl font-bold text-gray-900">{t("enr.title")}</h1>
-      </div>
+      <PageHeader
+        className="mb-8"
+        icon={GraduationCap}
+        back={{ label: t("layout.nav.students"), href: "/dashboard/students" }}
+        eyebrow={t("layout.nav.students")}
+        title={t("enr.title")}
+      />
 
       {/* Progress Indicator (Global) */}
       {currentStep < 4 && (
