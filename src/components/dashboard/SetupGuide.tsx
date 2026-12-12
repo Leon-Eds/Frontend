@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Sparkles,
   X,
-  Loader2,
   Clock,
   Rocket,
 } from 'lucide-react';
@@ -30,8 +29,24 @@ interface SetupStep {
   count?: number;
 }
 
+/** Set once a school finishes every step; the guide never shows again for that school */
+const completeKey = () => {
+  try {
+    const user = JSON.parse(localStorage.getItem('leoned_user') || '{}');
+    const sId = user.schoolId || user.SchoolId || '';
+    return sId ? `leoned_setup_complete_${sId}` : '';
+  } catch {
+    return '';
+  }
+};
+
 export default function SetupGuide() {
   const { t } = useLanguage();
+  const [completed, setCompleted] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const key = completeKey();
+    return !!key && localStorage.getItem(key) === 'true';
+  });
   const [steps, setSteps] = useState<SetupStep[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [dismissed, setDismissed] = useState(() => {
@@ -145,9 +160,10 @@ export default function SetupGuide() {
   }, []);
 
   useEffect(() => {
+    if (completed) return;
     // eslint-disable-next-line
     checkSetup();
-  }, [checkSetup]);
+  }, [checkSetup, completed]);
 
   const handleDismiss = () => {
     setDismissed(true);
@@ -159,21 +175,22 @@ export default function SetupGuide() {
     localStorage.removeItem('leoned_setup_dismissed');
   };
 
-  if (isLoading) {
-    return (
-      <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-8">
-        <div className="flex items-center gap-3">
-          <Loader2 className="h-5 w-5 animate-spin text-[#053d26]" />
-          <span className="text-sm text-gray-500 font-medium">{t("setup.checking")}</span>
-        </div>
-      </div>
-    );
-  }
-
   const doneCount = steps.filter(s => s.done).length;
   const totalSteps = steps.length;
   const progress = totalSteps > 0 ? Math.round((doneCount / totalSteps) * 100) : 0;
-  const allDone = doneCount === totalSteps;
+  const allDone = totalSteps > 0 && doneCount === totalSteps;
+
+  // Remember a finished setup so the guide is gone for good, even if a step later looks undone
+  useEffect(() => {
+    if (!allDone || completed) return;
+    const key = completeKey();
+    if (key) localStorage.setItem(key, 'true');
+    // eslint-disable-next-line
+    setCompleted(true);
+  }, [allDone, completed]);
+
+  // Finished schools never see it; while checking, show nothing so a finished school sees no flash
+  if (completed || allDone || isLoading) return null;
 
   // Find the first incomplete step
   const nextStep = steps.find(s => !s.done);
@@ -185,7 +202,7 @@ export default function SetupGuide() {
     }
   };
 
-  // If all done and dismissed, show a small re-open button
+  // Hidden for now: a small button brings it back
   if (dismissed) {
     return (
       <button
@@ -201,7 +218,7 @@ export default function SetupGuide() {
   return (
     <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="relative bg-gradient-to-br from-[#053d26] to-[#095838] p-6 sm:p-8 text-white">
+      <div className="page-band relative p-6 sm:p-8 text-white">
         {/* Decorative elements */}
         <div className="absolute top-0 right-0 opacity-10">
           <Rocket className="w-40 h-40 -mt-10 -mr-10" />
@@ -210,19 +227,19 @@ export default function SetupGuide() {
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="mb-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-green-200/80">{t("setup.hub")}</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-white/70">{t("setup.hub")}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold mb-1">
-              {allDone ? t("setup.title_done") : (() => { const [pre, post] = t("setup.title").split("{brand}"); return <>{pre}<LeonEdLogoText />{post}</>; })()}
+              {(() => { const [pre, post] = t("setup.title").split("{brand}"); return <>{pre}<LeonEdLogoText />{post}</>; })()}
             </h2>
-            <p className="text-sm text-green-100">
-              {allDone ? t("setup.desc_done") : t("setup.desc")}
+            <p className="text-sm text-white/80">
+              {t("setup.desc")}
             </p>
           </div>
           <div className="flex items-center gap-4 shrink-0 justify-between sm:justify-end">
             <div className="text-right hidden sm:block">
               <div className="text-3xl font-bold">{progress}%</div>
-              <div className="text-xs text-green-200 font-medium">{t("setup.progress", { done: doneCount, total: totalSteps })}</div>
+              <div className="text-xs text-white/70 font-medium">{t("setup.progress", { done: doneCount, total: totalSteps })}</div>
             </div>
             <div className="flex items-center gap-2">
               <button 
@@ -241,7 +258,7 @@ export default function SetupGuide() {
               </button>
               <button
                 onClick={handleDismiss}
-                className="text-green-200 hover:text-white transition-colors p-1.5 rounded-full hover:bg-white/10 ml-2"
+                className="text-white/70 hover:text-white transition-colors p-1.5 rounded-full hover:bg-white/10 ml-2"
                 title={t("setup.dismiss")}
               >
                 <X className="h-5 w-5" />
@@ -254,7 +271,7 @@ export default function SetupGuide() {
         <div className="relative z-10 mt-6">
           <div className="h-2 w-full bg-black/20 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-green-300 to-green-200 rounded-full transition-all duration-700 ease-out"
+              className="h-full bg-[#f0a35e] rounded-full transition-all duration-700 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
