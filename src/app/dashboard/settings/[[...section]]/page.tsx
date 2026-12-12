@@ -44,6 +44,7 @@ export default function SettingsPage() {
   const [schoolName, setSchoolName] = useState("");
   const [schoolAddress, setSchoolAddress] = useState("");
   const [schoolMotto, setSchoolMotto] = useState("");
+  const [schoolSlug, setSchoolSlug] = useState("");
   const [schoolPhone, setSchoolPhone] = useState("");
   const [bankAccountName, setBankAccountName] = useState("");
   const [bankName, setBankName] = useState("");
@@ -194,6 +195,7 @@ export default function SettingsPage() {
           schoolApi.getById(sId).then((school: any) => {
             if (school?.address) setSchoolAddress(school.address);
             if (school?.motto) setSchoolMotto(school.motto);
+            if (school?.slug) setSchoolSlug(school.slug);
             if (school?.contactPhone || school?.phone) setSchoolPhone(school.contactPhone || school.phone);
             if (school?.name) setSchoolName(school.name);
             if (school?.bankAccountName) setBankAccountName(school.bankAccountName);
@@ -725,6 +727,28 @@ export default function SettingsPage() {
                     <p className="text-xs text-gray-500 mt-2">{t("set.stamp_hint")}</p>
                   </div>
                 </div>
+              </div>
+            )}
+            {schoolSlug && (
+              <div className="md:col-span-2 rounded-2xl border border-gray-200 bg-gray-50 p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">{t("set.login_link")}</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <code className="min-w-0 flex-1 break-all rounded-xl bg-white border border-gray-200 px-4 py-3 text-sm font-semibold text-[#053d26]">
+                    {typeof window !== "undefined" ? window.location.origin : ""}/s/{schoolSlug}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(`${window.location.origin}/s/${schoolSlug}`)
+                        .then(() => setToast({ message: t("set.link_copied"), type: "success" }))
+                        .catch(() => {});
+                    }}
+                    className="shrink-0 rounded-full bg-[#053d26] px-5 py-3 text-sm font-bold text-white hover:bg-[#042c1b] transition-colors"
+                  >
+                    {t("set.copy_link")}
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">{t("set.login_link_hint")}</p>
               </div>
             )}
             <div className="md:col-span-2">

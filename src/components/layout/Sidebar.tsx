@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { schoolApi, resultApi, authApi, bursarApi, sessionApi, attendanceApi, teacherPortalApi, idCardApi } from "@/lib/api";
 import { useUnreadMessages } from "./useUnreadMessages";
 import { useSchoolBrand } from "./useSchoolBrand";
+import { loginPathAfterLogout } from "@/lib/auth-redirect";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LeonEdLogoText } from "@/components/ui/LeonEdText";
 import { 
@@ -311,7 +312,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
       document.documentElement.style.removeProperty('--theme-accent');
     } catch(e) {}
     
-    router.push("/login");
+    router.push(loginPathAfterLogout());
   };
 
   // Collapsed (desktop only): an icon rail that expands over the page while hovered or focused

@@ -3,6 +3,7 @@ import type { PageDict } from "./types";
 // Login, forgot/reset password, OTP verification and payment callback
 export const auth: PageDict = {
   en: {
+    "login.school_subtitle": "Sign in to the {school} portal.",
     "auth.wrong_role": "This account is registered as {role}. Please select the correct role and try again.",
     "auth.login_as": "Login As",
     "auth.role_teacher": "Teacher",
@@ -43,6 +44,7 @@ export const auth: PageDict = {
     "auth.reset_d": "Enter your new password below.",
   },
   ig: {
+    "login.school_subtitle": "Banye na portal {school}.",
     "auth.wrong_role": "Edebanyere akaụntụ a dị ka {role}. Biko họrọ ọrụ ziri ezi wee nwaa ọzọ.",
     "auth.login_as": "Banye dị ka",
     "auth.role_teacher": "Onye Nkuzi",
@@ -83,6 +85,7 @@ export const auth: PageDict = {
     "auth.reset_d": "Tinye okwuntughe ọhụrụ gị n'okpuru.",
   },
   yo: {
+    "login.school_subtitle": "Wọlé sí ojú-ọ̀nà {school}.",
     "auth.wrong_role": "A forúkọ àkáǹtì yìí sílẹ̀ gẹ́gẹ́ bí {role}. Jọ̀wọ́ yan ipa tó tọ́ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.",
     "auth.login_as": "Wọlé Gẹ́gẹ́ Bí",
     "auth.role_teacher": "Olùkọ́",
@@ -123,6 +126,7 @@ export const auth: PageDict = {
     "auth.reset_d": "Tẹ ọ̀rọ̀ aṣínà tuntun rẹ ní ìsàlẹ̀.",
   },
   ha: {
+    "login.school_subtitle": "Shiga tashar {school}.",
     "auth.wrong_role": "An yi rajistar wannan asusu a matsayin {role}. Da fatan za a zaɓi matsayin da ya dace a sake gwadawa.",
     "auth.login_as": "Shiga a Matsayin",
     "auth.role_teacher": "Malami",
@@ -163,6 +167,7 @@ export const auth: PageDict = {
     "auth.reset_d": "Shigar da sabuwar kalmar sirri a ƙasa.",
   },
   fr: {
+    "login.school_subtitle": "Connectez-vous au portail de {school}.",
     "auth.wrong_role": "Ce compte est enregistré en tant que {role}. Choisissez le bon rôle et réessayez.",
     "auth.login_as": "Se connecter en tant que",
     "auth.role_teacher": "Enseignant",
@@ -203,6 +208,7 @@ export const auth: PageDict = {
     "auth.reset_d": "Saisissez votre nouveau mot de passe ci-dessous.",
   },
   es: {
+    "login.school_subtitle": "Inicie sesión en el portal de {school}.",
     "auth.wrong_role": "Esta cuenta está registrada como {role}. Elige el rol correcto e inténtalo de nuevo.",
     "auth.login_as": "Entrar como",
     "auth.role_teacher": "Profesor",
@@ -243,6 +249,7 @@ export const auth: PageDict = {
     "auth.reset_d": "Introduce tu nueva contraseña.",
   },
   de: {
+    "login.school_subtitle": "Melden Sie sich im Portal von {school} an.",
     "auth.wrong_role": "Dieses Konto ist als {role} registriert. Bitte die richtige Rolle wählen und erneut versuchen.",
     "auth.login_as": "Anmelden als",
     "auth.role_teacher": "Lehrkraft",
@@ -283,6 +290,7 @@ export const auth: PageDict = {
     "auth.reset_d": "Geben Sie unten Ihr neues Passwort ein.",
   },
   pt: {
+    "login.school_subtitle": "Entre no portal de {school}.",
     "auth.wrong_role": "Esta conta está cadastrada como {role}. Selecione o perfil correto e tente novamente.",
     "auth.login_as": "Entrar como",
     "auth.role_teacher": "Professor",
@@ -323,6 +331,7 @@ export const auth: PageDict = {
     "auth.reset_d": "Digite sua nova senha abaixo.",
   },
   zh: {
+    "login.school_subtitle": "登录 {school} 门户。",
     "auth.wrong_role": "该账户注册身份为{role}，请选择正确的角色后重试。",
     "auth.login_as": "登录身份",
     "auth.role_teacher": "教师",

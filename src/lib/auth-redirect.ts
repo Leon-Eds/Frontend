@@ -12,3 +12,16 @@ export function dashboardPathFor(role: string, selectedRole = ""): string {
   if (s === "bursar" || r === "bursar") return "/dashboard/bursar";
   return "/dashboard";
 }
+
+/** The school link (/s/<slug>) someone last signed in through, so signing out returns them there */
+export const LOGIN_SLUG_KEY = "leoned_login_slug";
+
+export function loginPathAfterLogout(): string {
+  try {
+    const slug = localStorage.getItem(LOGIN_SLUG_KEY);
+    if (slug && /^[a-z0-9-]{1,200}$/i.test(slug)) return `/s/${slug}`;
+  } catch {
+    // ignore
+  }
+  return "/login";
+}

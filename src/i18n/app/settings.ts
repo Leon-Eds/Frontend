@@ -3,6 +3,10 @@ import type { PageDict } from "./types";
 // Settings & preferences (/dashboard/settings)
 export const settings: PageDict = {
   en: {
+    "set.login_link": "Your school's login link",
+    "set.login_link_hint": "Share it with staff, students and parents. It opens a sign-in page with your crest, motto and colours.",
+    "set.copy_link": "Copy link",
+    "set.link_copied": "Link copied",
     "set.font.sans": "Modern (Sans)",
     "set.font.serif": "Classic (Serif)",
     "set.font.mono": "Technical (Mono)",
@@ -158,6 +162,10 @@ export const settings: PageDict = {
     "set.draw_sig_d": "Use your mouse or touch screen to draw your signature below.",
   },
   ig: {
+    "set.login_link": "Njikọ nbanye ụlọ akwụkwọ gị",
+    "set.login_link_hint": "Kesaa ya na ndị ọrụ, ụmụ akwụkwọ na ndị nne na nna. Ọ na-emepe ibe nbanye nwere akara, ụkpụrụ na agba gị.",
+    "set.copy_link": "Detuo njikọ",
+    "set.link_copied": "E detuola njikọ",
     "set.font.sans": "Ọgbara Ọhụrụ (Sans)",
     "set.font.serif": "Ochie (Serif)",
     "set.font.mono": "Teknụzụ (Mono)",
@@ -313,6 +321,10 @@ export const settings: PageDict = {
     "set.draw_sig_d": "Jiri òké ma ọ bụ mkpịsị aka dee mbinye aka gị n'okpuru.",
   },
   yo: {
+    "set.login_link": "Ìjápọ̀ ìwọlé ilé-ìwé rẹ",
+    "set.login_link_hint": "Pín in fún òṣìṣẹ́, akẹ́kọ̀ọ́ àti òbí. Ó ṣí ojú-ìwé ìwọlé pẹ̀lú àmì, àkọlé àti àwọ̀ yín.",
+    "set.copy_link": "Da ìjápọ̀ kọ",
+    "set.link_copied": "A ti da ìjápọ̀ kọ",
     "set.font.sans": "Òde Òní (Sans)",
     "set.font.serif": "Àtijọ́ (Serif)",
     "set.font.mono": "Ìmọ̀ Ẹ̀rọ (Mono)",
@@ -468,6 +480,10 @@ export const settings: PageDict = {
     "set.draw_sig_d": "Lo àsin tàbí ìbòjú ìfọwọ́kàn láti ya ìbuwọ́lù rẹ ní ìsàlẹ̀.",
   },
   ha: {
+    "set.login_link": "Hanyar shiga makarantarku",
+    "set.login_link_hint": "Raba shi da ma'aikata, ɗalibai da iyaye. Yana buɗe shafin shiga mai tambari, taken da launukanku.",
+    "set.copy_link": "Kwafi hanya",
+    "set.link_copied": "An kwafi hanya",
     "set.font.sans": "Na Zamani (Sans)",
     "set.font.serif": "Na Gargajiya (Serif)",
     "set.font.mono": "Na Fasaha (Mono)",
@@ -623,6 +639,10 @@ export const settings: PageDict = {
     "set.draw_sig_d": "Yi amfani da linzamin kwamfuta ko allon taɓawa don zana sa hannunku a ƙasa.",
   },
   fr: {
+    "set.login_link": "Lien de connexion de votre école",
+    "set.login_link_hint": "Partagez-le avec le personnel, les élèves et les parents. Il ouvre une page de connexion avec votre blason, votre devise et vos couleurs.",
+    "set.copy_link": "Copier le lien",
+    "set.link_copied": "Lien copié",
     "set.font.sans": "Moderne (Sans)",
     "set.font.serif": "Classique (Serif)",
     "set.font.mono": "Technique (Mono)",
@@ -778,6 +798,10 @@ export const settings: PageDict = {
     "set.draw_sig_d": "Dessinez votre signature ci-dessous à la souris ou au doigt.",
   },
   es: {
+    "set.login_link": "Enlace de acceso de su escuela",
+    "set.login_link_hint": "Compártalo con el personal, los alumnos y los padres. Abre una página de acceso con su escudo, lema y colores.",
+    "set.copy_link": "Copiar enlace",
+    "set.link_copied": "Enlace copiado",
     "set.font.sans": "Moderna (Sans)",
     "set.font.serif": "Clásica (Serif)",
     "set.font.mono": "Técnica (Mono)",
@@ -933,6 +957,10 @@ export const settings: PageDict = {
     "set.draw_sig_d": "Dibuja tu firma abajo con el ratón o la pantalla táctil.",
   },
   de: {
+    "set.login_link": "Anmeldelink Ihrer Schule",
+    "set.login_link_hint": "Teilen Sie ihn mit Personal, Schülern und Eltern. Er öffnet eine Anmeldeseite mit Ihrem Wappen, Leitspruch und Ihren Farben.",
+    "set.copy_link": "Link kopieren",
+    "set.link_copied": "Link kopiert",
     "set.font.sans": "Modern (Sans)",
     "set.font.serif": "Klassisch (Serif)",
     "set.font.mono": "Technisch (Mono)",
@@ -1088,6 +1116,10 @@ export const settings: PageDict = {
     "set.draw_sig_d": "Zeichnen Sie Ihre Unterschrift unten mit Maus oder Touchscreen.",
   },
   pt: {
+    "set.login_link": "Link de acesso da sua escola",
+    "set.login_link_hint": "Partilhe-o com funcionários, alunos e pais. Abre uma página de acesso com o seu brasão, lema e cores.",
+    "set.copy_link": "Copiar link",
+    "set.link_copied": "Link copiado",
     "set.font.sans": "Moderna (Sans)",
     "set.font.serif": "Clássica (Serif)",
     "set.font.mono": "Técnica (Mono)",
@@ -1243,6 +1275,10 @@ export const settings: PageDict = {
     "set.draw_sig_d": "Desenhe sua assinatura abaixo com o mouse ou a tela sensível ao toque.",
   },
   zh: {
+    "set.login_link": "学校登录链接",
+    "set.login_link_hint": "分享给教职工、学生和家长。它会打开带有校徽、校训和学校颜色的登录页面。",
+    "set.copy_link": "复制链接",
+    "set.link_copied": "链接已复制",
     "set.font.sans": "现代（无衬线）",
     "set.font.serif": "经典（衬线）",
     "set.font.mono": "技术（等宽）",

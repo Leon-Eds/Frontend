@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Search as SearchIcon, Bell as BellIcon, HelpCircle as HelpIcon, Menu as MenuIcon, LogOut, Home, MessageSquare } from "lucide-react";
+import { loginPathAfterLogout } from "@/lib/auth-redirect";
 import { useLanguage, LanguageSelector } from "@/components/LanguageProvider";
 import NotificationsPopover from "./NotificationsPopover";
 import { useUnreadMessages } from "./useUnreadMessages";
@@ -67,7 +68,7 @@ export default function Header({ onMenuToggle, isStudent }: HeaderProps) {
       document.documentElement.style.removeProperty('--theme-accent');
     } catch(e) {}
     
-    router.push("/login");
+    router.push(loginPathAfterLogout());
   };
 
   return (

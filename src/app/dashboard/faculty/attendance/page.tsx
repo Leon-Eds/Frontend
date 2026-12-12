@@ -233,8 +233,8 @@ function FacultyAttendanceInner() {
               />
               <button 
                 onClick={() => setIsScanning(!isScanning)}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-bold transition-colors shadow-sm ${
-                  isScanning ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-full font-bold transition-colors ${
+                  isScanning ? 'bg-white text-[#053d26] hover:bg-green-50' : 'bg-white/10 border border-white/20 text-white hover:bg-white/20'
                 }`}
               >
                 <QrCode className="h-4 w-4" />
@@ -313,85 +313,62 @@ function FacultyAttendanceInner() {
                 <Loader2 className="h-8 w-8 animate-spin text-[#053d26]" />
              </div>
           )}
-          <div className="overflow-x-auto w-full">
-            <table className="w-full text-left border-collapse min-w-max">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-100 text-[10px] font-black uppercase tracking-wider text-gray-400">
-                  <th className="py-4 px-6">{t("att.student_name")}</th>
-                  <th className="py-4 px-6 text-center">{t("stu.status")}</th>
-                </tr>
-              </thead>
-            <tbody className="divide-y divide-gray-50">
-              {students.map((student) => {
-                const sId = student.studentId;
-                return (
-                <tr key={sId} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="py-4 px-6 font-bold text-gray-900 text-sm">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-[#053d26] flex items-center justify-center text-white text-[10px] font-black shrink-0 relative overflow-hidden">
-                        {student.profilePictureUrl ? (
-                          <img src={student.profilePictureUrl} alt={student.fullName || student.name || t("stu.student")} className="w-full h-full object-cover" />
-                        ) : (
-                          (student.fullName || student.name || "?")
-                            .split(" ")
-                            .map((n: string) => n[0])
-                            .join("")
-                            .slice(0, 2)
-                            .toUpperCase()
-                        )}
-                      </div>
-                      <div>
-                        {student.fullName || student.name}
-                        <div className="text-xs text-gray-400 font-medium">{student.admissionNumber || t("common.na")}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-4 px-6">
-                    <div className="flex items-center justify-center gap-2">
-                      <button 
-                        onClick={() => handleMark(sId, 'Present')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                          attendance[sId] === 'Present' 
-                            ? 'bg-green-100 text-green-700 ring-2 ring-green-500/20' 
-                            : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                        }`}
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" /> {tv("att", "Present")}
-                      </button>
-                      <button 
-                        onClick={() => handleMark(sId, 'Absent')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                          attendance[sId] === 'Absent' 
-                            ? 'bg-red-100 text-red-700 ring-2 ring-red-500/20' 
-                            : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                        }`}
-                      >
-                        <XCircle className="h-3.5 w-3.5" /> {tv("att", "Absent")}
-                      </button>
-                      <button 
-                        onClick={() => handleMark(sId, 'Late')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                          attendance[sId] === 'Late' 
-                            ? 'bg-orange-100 text-orange-700 ring-2 ring-orange-500/20' 
-                            : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                        }`}
-                      >
-                        <AlertCircle className="h-3.5 w-3.5" /> {tv("att", "Late")}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              )})}
-              {students.length === 0 && !loading && (
-                <tr>
-                  <td colSpan={2} className="py-12 text-center text-sm text-gray-500">
-                    {t("att.empty")}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          {/* Phones: name on top, three wide buttons below. Wider screens: one row per student */}
+          <div className="hidden sm:flex items-center justify-between bg-gray-50 border-b border-gray-100 py-4 px-6 text-[10px] font-black uppercase tracking-wider text-gray-400">
+            <span>{t("att.student_name")}</span>
+            <span className="w-[22rem] text-center">{t("stu.status")}</span>
           </div>
+          <ul className="divide-y divide-gray-50">
+            {students.map((student) => {
+              const sId = student.studentId;
+              const name = student.fullName || student.name;
+              const options = [
+                { value: 'Present', icon: CheckCircle2, on: 'bg-green-100 text-green-700 ring-2 ring-green-500/20' },
+                { value: 'Absent', icon: XCircle, on: 'bg-red-100 text-red-700 ring-2 ring-red-500/20' },
+                { value: 'Late', icon: AlertCircle, on: 'bg-orange-100 text-orange-700 ring-2 ring-orange-500/20' },
+              ] as const;
+              return (
+                <li key={sId} className="flex flex-col gap-3 py-4 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 hover:bg-gray-50/50 transition-colors">
+                  <div className="flex min-w-0 items-center gap-3 font-bold text-gray-900 text-sm">
+                    <div className="w-8 h-8 rounded-full bg-[#053d26] flex items-center justify-center text-white text-[10px] font-black shrink-0 relative overflow-hidden">
+                      {student.profilePictureUrl ? (
+                        <img src={student.profilePictureUrl} alt={name || t("stu.student")} className="w-full h-full object-cover" />
+                      ) : (
+                        (name || "?")
+                          .split(" ")
+                          .map((n: string) => n[0])
+                          .join("")
+                          .slice(0, 2)
+                          .toUpperCase()
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="truncate">{name}</div>
+                      <div className="text-xs text-gray-400 font-medium">{student.admissionNumber || t("common.na")}</div>
+                    </div>
+                  </div>
+                  <div role="group" aria-label={name} className="grid grid-cols-3 gap-2 sm:w-[22rem] sm:shrink-0">
+                    {options.map(({ value, icon: Icon, on }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => handleMark(sId, value)}
+                        aria-pressed={attendance[sId] === value}
+                        className={`flex min-h-11 items-center justify-center gap-1.5 px-2 py-2 rounded-full text-xs font-bold transition-all sm:min-h-0 sm:py-1.5 ${
+                          attendance[sId] === value ? on : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{tv("att", value)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+            {students.length === 0 && !loading && (
+              <li className="py-12 text-center text-sm text-gray-500">{t("att.empty")}</li>
+            )}
+          </ul>
         </div>
       )}
     </div>

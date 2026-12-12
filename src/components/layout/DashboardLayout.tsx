@@ -7,6 +7,7 @@ import { LeonEdLogoText } from "@/components/ui/LeonEdText";
 import { useSidebarCollapsed } from "./useSidebarCollapsed";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import SchoolTabBranding from "./SchoolTabBranding";
 import WhatsNewMessaging from "./WhatsNewMessaging";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -98,6 +99,8 @@ export default function DashboardLayout({
           </main>
         </div>
       </div>
+      {/* The browser tab shows the school's crest and name */}
+      <SchoolTabBranding />
       {/* "What's new" pop-up introducing Messages; waits for any other pop-up to close first */}
       <WhatsNewMessaging />
     </div>
