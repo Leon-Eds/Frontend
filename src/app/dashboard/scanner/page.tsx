@@ -142,6 +142,7 @@ export default function AttendanceScannerPage() {
     <div className="max-w-3xl mx-auto space-y-6 pb-12">
       <PageHeader
         icon={UserCheck}
+        school
         title={t("layout.nav.scan_attendance")}
         subtitle={t("satt.scan_subtitle", { date: new Date().toLocaleDateString(localeFor(language), { weekday: "long", day: "numeric", month: "long" }) })}
         actions={

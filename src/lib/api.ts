@@ -674,6 +674,7 @@ export interface RecordFeeRequest {
 export interface UpdateSchoolRequest {
   name?: string;
   address?: string;
+  motto?: string;
   contactEmail?: string;
   contactPhone?: string;
   logoUrl?: string;

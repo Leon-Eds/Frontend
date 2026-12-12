@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { UserPlus, X, Loader2, AlertCircle, Calendar, BookOpen, Clock, Users, ArrowRight, ArrowLeft, CheckCircle2, ChevronRight, Award, TrendingUp, Plus, ClipboardList, CheckSquare, FileText, Sparkles, BookText, Megaphone, MoreVertical, Wallet, ShieldAlert, CreditCard } from 'lucide-react';
+import { UserPlus, X, Loader2, AlertCircle, Calendar, BookOpen, Clock, Users, ArrowRight, ArrowLeft, CheckCircle2, LayoutDashboard, ChevronRight, Award, TrendingUp, Plus, ClipboardList, CheckSquare, FileText, Sparkles, BookText, Megaphone, MoreVertical, Wallet, ShieldAlert, CreditCard } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { teacherApi, Teacher, CreateTeacherRequest, UpdateTeacherRequest, classApi, subjectApi, dashboardApi, announcementApi, teacherPortalApi, attendanceApi, bursarApi, resultApi, sessionApi, idCardApi } from '@/lib/api';
 import { AdminIdCardModal } from '@/components/shared/IdCardPreview';
@@ -1241,44 +1241,28 @@ export function FacultyHomepage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto animate-in fade-in duration-500">
       {/* Welcome Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 sm:p-8 rounded-[2.5rem] shadow-sm border border-gray-100 relative overflow-hidden">
-        {/* Subtle decorative background */}
-        <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-bl from-green-50/50 to-transparent rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
-        
-        <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></span>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">{new Date().toLocaleDateString(localeFor(language), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight leading-tight">
-            {interpolate(t("fac.welcome"), { name: <span className="text-[#053d26]">{teacherName}</span> })}
-          </h1>
-          <p className="text-gray-500 text-sm mt-2 max-w-lg leading-relaxed">
-            {t("fac.welcome_d")}
-          </p>
-        </div>
-        
-        <div className="relative z-10 flex items-center gap-4 bg-gray-50/80 px-5 py-3 rounded-2xl border border-gray-100 shadow-inner shrink-0">
-          <div className="relative">
+      <PageHeader
+        icon={LayoutDashboard}
+        school
+        title={t("fac.welcome", { name: teacherName })}
+        subtitle={<>{new Date().toLocaleDateString(localeFor(language), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} &middot; {t("fac.welcome_d")}</>}
+        actions={
+          <div className="flex items-center gap-3 rounded-2xl bg-white/10 border border-white/20 px-4 py-2.5">
             {teacherImage ? (
-              <img 
-                src={teacherImage} 
-                alt={teacherName} 
-                className="h-12 w-12 rounded-xl object-cover shadow-sm"
-              />
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={teacherImage} alt={teacherName} className="h-11 w-11 rounded-xl object-cover" />
             ) : (
-              <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#053d26] to-[#032517] text-white font-bold flex items-center justify-center text-lg shadow-sm">
+              <div className="h-11 w-11 rounded-xl bg-white text-[#053d26] font-bold flex items-center justify-center text-base">
                 {teacherInitials}
               </div>
             )}
-            <div className="absolute -bottom-1 -right-1 h-3.5 w-3.5 bg-emerald-500 border-2 border-white rounded-full"></div>
+            <div className="pr-1">
+              <p className="font-extrabold text-sm text-white">{teacherName}</p>
+              <p className="text-[11px] text-[#f6c899] font-bold uppercase tracking-widest mt-0.5">{t("fac.faculty_member")}</p>
+            </div>
           </div>
-          <div className="pr-2 hidden sm:block">
-            <p className="font-extrabold text-sm text-gray-900">{teacherName}</p>
-            <p className="text-[11px] text-[#b05e1c] font-bold uppercase tracking-widest mt-0.5">{t("fac.faculty_member")}</p>
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {revisionClasses.length > 0 && (
         <div className="space-y-4">

@@ -566,6 +566,7 @@ export default function FeeClearanceDashboard({ belowHeader }: { belowHeader?: R
       {/* Header */}
       <PageHeader
         icon={DollarSign}
+        school
         title={t("dash.sc.fee_clearance")}
         subtitle={t("fee.subtitle")}
         actions={

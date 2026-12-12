@@ -9,6 +9,7 @@ import { useLanguage, Language, languages, localeFor } from "@/components/Langua
 import SignaturePad from "@/components/shared/SignaturePad";
 import MessagingSettings from "@/components/settings/MessagingSettings";
 import PageHeader from "@/components/layout/PageHeader";
+import { refreshSchoolBrand } from "@/components/layout/useSchoolBrand";
 
 type SettingsSection = 'school' | 'profile' | 'notifications' | 'messaging' | 'security' | 'appearance' | 'localization' | 'advanced' | 'financeSetup' | 'grading' | 'assessment' | null;
 
@@ -42,6 +43,7 @@ export default function SettingsPage() {
   // School profile state
   const [schoolName, setSchoolName] = useState("");
   const [schoolAddress, setSchoolAddress] = useState("");
+  const [schoolMotto, setSchoolMotto] = useState("");
   const [schoolPhone, setSchoolPhone] = useState("");
   const [bankAccountName, setBankAccountName] = useState("");
   const [bankName, setBankName] = useState("");
@@ -191,6 +193,7 @@ export default function SettingsPage() {
         if (sId) {
           schoolApi.getById(sId).then((school: any) => {
             if (school?.address) setSchoolAddress(school.address);
+            if (school?.motto) setSchoolMotto(school.motto);
             if (school?.contactPhone || school?.phone) setSchoolPhone(school.contactPhone || school.phone);
             if (school?.name) setSchoolName(school.name);
             if (school?.bankAccountName) setBankAccountName(school.bankAccountName);
@@ -342,11 +345,12 @@ export default function SettingsPage() {
           if (parsed.schoolId || parsed.SchoolId) {
             const sId = parsed.schoolId || parsed.SchoolId;
             await schoolApi.update(sId, { 
-              name: schoolName, address: schoolAddress, contactPhone: schoolPhone, logoUrl: finalLogoUrl, bankAccountName, bankName, bankAccountNumber,
+              name: schoolName, address: schoolAddress, motto: schoolMotto.trim(), contactPhone: schoolPhone, logoUrl: finalLogoUrl, bankAccountName, bankName, bankAccountNumber,
               principalName, principalSignatureUrl: finalSignatureUrl, schoolStampUrl: finalStampUrl
             });
             localStorage.setItem(`leoned_logo_${sId}`, finalLogoUrl);
             window.dispatchEvent(new CustomEvent('leoned_logo_updated', { detail: { logoUrl: finalLogoUrl } }));
+            refreshSchoolBrand();
           }
         } else if (userRole === "Faculty" && finalSignatureUrl) {
           // Teacher saving profile; skipped when there is no signature so a saved one is never blanked
@@ -448,6 +452,7 @@ export default function SettingsPage() {
         await schoolApi.update(sId, payload).catch((e) => {
           console.error("[DEBUG] Theme update failed:", e);
         });
+        refreshSchoolBrand();
       }
     } catch (_) {}
     setToast({ message: t("set.theme_ok", { name: newTheme.toUpperCase() }), type: 'success' });
@@ -738,6 +743,17 @@ export default function SettingsPage() {
                 placeholder={t("set.address_ph")}
                 className="w-full rounded-2xl bg-gray-100 py-4 px-5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] transition-colors"
               />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">{t("set.motto")}</label>
+              <input
+                value={schoolMotto}
+                onChange={e => setSchoolMotto(e.target.value)}
+                maxLength={250}
+                placeholder={t("set.motto_ph")}
+                className="w-full rounded-2xl bg-gray-100 py-4 px-5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#053d26] transition-colors"
+              />
+              <p className="text-xs text-gray-500 mt-2">{t("set.motto_hint")}</p>
             </div>
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">{t("fac.phone")} <span className="text-red-500">*</span></label>

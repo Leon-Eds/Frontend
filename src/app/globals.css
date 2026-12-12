@@ -98,6 +98,23 @@ input[type="reset"] {
 .focus\:ring-\[\#053d26\]:focus { --tw-ring-color: var(--theme-primary) !important; }
 .ring-\[\#053d26\] { --tw-ring-color: var(--theme-primary) !important; }
 
+/* Page header band: the school's colour, kept dark enough for white text, deepening to a lighter
+   shade of the same hue. Default (#053d26) looks like the original green gradient. */
+.page-band {
+  background-color: var(--theme-primary);
+  background-image: linear-gradient(to bottom right, var(--theme-primary), var(--theme-primary));
+}
+@supports (color: oklch(from red l c h)) {
+  .page-band {
+    background-image: linear-gradient(
+      to bottom right,
+      oklch(from var(--theme-primary) min(l, 0.42) c h),
+      oklch(from var(--theme-primary) min(calc(l + 0.04), 0.46) calc(c * 1.05) h),
+      oklch(from var(--theme-primary) min(calc(l + 0.13), 0.54) calc(c * 1.15) h)
+    );
+  }
+}
+
 /* Badges / Highlights syncing with primary theme */
 .bg-green-50, .bg-emerald-50 { background-color: var(--theme-badge-bg) !important; }
 .text-green-700, .text-emerald-700 { color: var(--theme-badge-text) !important; }

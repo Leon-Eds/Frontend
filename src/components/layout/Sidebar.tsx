@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { schoolApi, resultApi, authApi, bursarApi, sessionApi, attendanceApi, teacherPortalApi, idCardApi } from "@/lib/api";
 import { useUnreadMessages } from "./useUnreadMessages";
+import { useSchoolBrand } from "./useSchoolBrand";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LeonEdLogoText } from "@/components/ui/LeonEdText";
 import { 
@@ -118,6 +119,8 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
   const [pendingRevisionsCount, setPendingRevisionsCount] = useState<number>(0);
   const [unseenCardPaymentsCount, setUnseenCardPaymentsCount] = useState<number>(0);
   const unreadMessagesCount = useUnreadMessages();
+  const brand = useSchoolBrand();
+  const schoolLine = brand?.motto || brand?.place || "";
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -341,7 +344,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
     return null;
   };
 
-  const bottomLink = "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-green-100 hover:bg-white/5 hover:text-white transition-colors";
+  const bottomLink = "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-white/80 hover:bg-white/5 hover:text-white transition-colors";
 
   return (
     // 100dvh is the visible screen height on phones; 100vh hides the bottom (Logout) behind the browser bar
@@ -372,12 +375,17 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
           </div>
           <div className={`min-w-0 ${whenNarrow("lg:hidden")}`}>
             {schoolName !== "LeonEd" && (
-              <h1 className="text-sm font-bold leading-tight tracking-tight max-w-[150px] truncate" title={schoolName}>
+              <h1 className="text-sm font-bold leading-tight tracking-tight max-w-[150px] line-clamp-2" title={schoolName}>
                 {role === "superadmin" ? t("layout.platform_admin") : schoolName}
               </h1>
             )}
+            {role !== "superadmin" && schoolName !== "LeonEd" && schoolLine && (
+              <p className={`text-[11px] leading-tight text-white/70 mt-0.5 max-w-[150px] truncate ${brand?.motto ? "italic" : ""}`} title={schoolLine}>
+                {schoolLine}
+              </p>
+            )}
             {role === "superadmin" ? (
-              <p className="text-[10px] uppercase tracking-wider text-green-200 mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-white/70 mt-0.5">
                 {t("layout.super_admin")}
               </p>
             ) : null}
@@ -386,7 +394,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
         {/* Close button visible only on mobile */}
         <button
           onClick={onClose}
-          className="lg:hidden text-green-200 hover:text-white transition-colors p-1"
+          className="lg:hidden text-white/70 hover:text-white transition-colors p-1"
           aria-label={t("layout.close_sidebar")}
         >
           <X className="h-5 w-5" />
@@ -412,17 +420,17 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
               title={narrow ? t(item.key) : undefined}
               className={`relative flex items-center gap-3 rounded-xl px-3 py-3 text-sm whitespace-nowrap transition-colors ${whenNarrow("lg:justify-center")} ${
                 isActive 
-                  ? "bg-[#095838] text-white font-bold" 
-                  : "text-green-100 font-medium hover:bg-white/5 hover:text-white"
+                  ? "bg-white/15 text-white font-bold" 
+                  : "text-white/80 font-medium hover:bg-white/5 hover:text-white"
               }`}
             >
-              <item.icon className={`h-5 w-5 shrink-0 ${isActive ? "text-white" : "text-green-300"}`} />
+              <item.icon className={`h-5 w-5 shrink-0 ${isActive ? "text-white" : "text-white/60"}`} />
               <span className={`flex-1 text-left ${whenNarrow("lg:hidden")}`}>
                 {t(item.key)}
               </span>
               {badge && (
                 <span
-                  className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${isActive && !narrow ? "bg-white text-[#095838] shadow-none" : `${badge.tone} text-white`} ${whenNarrow(
+                  className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${isActive && !narrow ? "bg-white text-[#053d26] shadow-none" : `${badge.tone} text-white`} ${whenNarrow(
                     "lg:absolute lg:top-1 lg:right-0.5 lg:px-1.5 lg:min-w-[18px] lg:text-center lg:leading-[14px] lg:animate-none"
                   )}`}
                 >
@@ -461,7 +469,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
             title={narrow ? t("layout.settings") : undefined}
             className={`${bottomLink} whitespace-nowrap ${whenNarrow("lg:justify-center")}`}
           >
-            <Settings className="h-5 w-5 shrink-0 text-green-300" />
+            <Settings className="h-5 w-5 shrink-0 text-white/60" />
             <span className={whenNarrow("lg:hidden")}>{t("layout.settings")}</span>
           </Link>
         )}
@@ -472,7 +480,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
           title={narrow ? t("layout.help_center") : undefined}
           className={`${bottomLink} whitespace-nowrap ${whenNarrow("lg:justify-center")}`}
         >
-          <HelpCircle className="h-5 w-5 shrink-0 text-green-300" />
+          <HelpCircle className="h-5 w-5 shrink-0 text-white/60" />
           <span className={whenNarrow("lg:hidden")}>{t("layout.help_center")}</span>
         </Link>
         <button
@@ -481,7 +489,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
           title={narrow ? t("layout.logout") : undefined}
           className={`${bottomLink} w-full text-left whitespace-nowrap ${whenNarrow("lg:justify-center")}`}
         >
-          <LogOut className="h-5 w-5 shrink-0 text-green-300" />
+          <LogOut className="h-5 w-5 shrink-0 text-white/60" />
           <span className={whenNarrow("lg:hidden")}>{t("layout.logout")}</span>
         </button>
         {/* Desktop only: collapse to icons, or keep the sidebar open */}
@@ -494,9 +502,15 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
           title={narrow ? t("layout.sidebar_expand") : undefined}
           className={`${bottomLink} hidden lg:flex w-full text-left whitespace-nowrap ${whenNarrow("lg:justify-center")}`}
         >
-          {collapsed ? <ChevronsRight className="h-5 w-5 shrink-0 text-green-300" /> : <ChevronsLeft className="h-5 w-5 shrink-0 text-green-300" />}
+          {collapsed ? <ChevronsRight className="h-5 w-5 shrink-0 text-white/60" /> : <ChevronsLeft className="h-5 w-5 shrink-0 text-white/60" />}
           <span className={whenNarrow("lg:hidden")}>{collapsed ? t("layout.sidebar_expand") : t("layout.sidebar_collapse")}</span>
         </button>
+        {/* The school's name leads; LeonEd steps back to a credit */}
+        {role !== "superadmin" && schoolName !== "LeonEd" && (
+          <p className={`px-3 pt-3 text-[11px] font-medium text-white/60 whitespace-nowrap ${whenNarrow("lg:hidden")}`}>
+            {t("layout.powered_by")} <LeonEdLogoText onDark />
+          </p>
+        )}
       </div>
     </div>
   );

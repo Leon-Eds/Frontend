@@ -197,6 +197,7 @@ export default function DashboardOverview() {
       {/* Welcome Section */}
       <PageHeader
         icon={LayoutDashboard}
+        school
         title={t("dash.title")}
         subtitle={<>{welcomePre}<span className="text-[#f0a35e] font-semibold">{termLabel}</span>{welcomePost}</>}
       />
