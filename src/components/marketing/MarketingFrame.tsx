@@ -3,8 +3,9 @@ import { bricolage, dmSans } from "./fonts";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { CookieNotice, RevealObserver, ToTop } from "./SiteChrome";
+import { ContactWidgets } from "./ContactWidgets";
 
-/** Shared frame for every public marketing page: header, footer, cookie notice and scroll helpers. */
+/** Shared frame for every public marketing page: header, footer, cookie notice, chat and WhatsApp buttons, and scroll helpers. */
 export function MarketingFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className={`mkt ${bricolage.variable} ${dmSans.variable}`}>
@@ -21,6 +22,7 @@ export function MarketingFrame({ children }: { children: React.ReactNode }) {
       <SiteFooter />
       <CookieNotice />
       <ToTop />
+      <ContactWidgets />
       <RevealObserver />
     </div>
   );

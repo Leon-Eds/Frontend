@@ -3,6 +3,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { Toaster } from "react-hot-toast";
 import Script from "next/script";
+import VisitorTracker from "@/components/analytics/VisitorTracker";
 
 export const metadata: Metadata = {
   title: "LeonEd — School Management, Simplified",
@@ -89,12 +90,7 @@ export default function RootLayout({
           {children}
           <Toaster position="top-right" />
         </LanguageProvider>
-        {/* Chatway live chat widget */}
-        <Script
-          id="chatway"
-          src="https://cdn.chatway.app/widget.js?id=128CFgSWAnLV"
-          strategy="afterInteractive"
-        />
+        <VisitorTracker />
       </body>
     </html>
   );

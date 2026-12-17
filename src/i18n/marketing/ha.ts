@@ -45,6 +45,8 @@ export const ha: Record<string, string> = {
   "mk.cookie.all": "Karɓi duka",
   "mk.cookie.label": "Sanarwar kukis",
   "mk.toTop": "Koma sama",
+  "mk.whatsapp.label": "Yi mana magana ta WhatsApp",
+  "mk.whatsapp.prefill": "Sannu LeonEd, ina so in ƙara sanin LeonEd don makarantata.",
   "mk.cta.eyebrow": "Fara da LeonEd",
   "mk.cta.title": "Ka shirya mayar da makarantarka ta dijital?",
   "mk.cta.desc": "LeonEd yana taimaka wa makarantu su rage lokacin da suke ɓatawa kan wahalar gudanarwa, su ƙara lokaci wajen mai da hankali kan ilimi da ci gaba.",

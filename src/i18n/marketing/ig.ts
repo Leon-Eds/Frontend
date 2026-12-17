@@ -45,6 +45,8 @@ export const ig: Record<string, string> = {
   "mk.cookie.all": "Nabata ha niile",
   "mk.cookie.label": "Ọkwa kuki",
   "mk.toTop": "Laghachi n'elu",
+  "mk.whatsapp.label": "Kpọtụrụ anyị na WhatsApp",
+  "mk.whatsapp.prefill": "Ndewo LeonEd, achọrọ m ịmatakwu banyere LeonEd maka ụlọ akwụkwọ m.",
   "mk.cta.eyebrow": "Bido na LeonEd",
   "mk.cta.title": "Ị dịla njikere ime ka ụlọ akwụkwọ gị bụrụ dijitalụ?",
   "mk.cta.desc": "LeonEd na-enyere ụlọ akwụkwọ aka iwepụta obere oge na nsogbu nchịkwa, wee nwekwuo oge ilekwasị anya na agụmakwụkwọ na uto.",

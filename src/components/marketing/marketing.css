@@ -729,12 +729,11 @@ html:has(.mkt) { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .mkt .legal-lang-note { margin-top: 14px; font-size: 14px; color: #c4dbcd; display: flex; gap: 8px; align-items: center; }
 .mkt .legal-lang-note .ms { font-size: 18px; color: var(--copper-300); }
 
-/* Chatway launcher: bottom-left, stacked above the back-to-top button.
-   The widget sets inline positions, hence !important. */
-body:has(.mkt) .chatway--trigger-container { left: 18px !important; right: auto !important; bottom: 92px !important; }
-@media (min-width: 601px) {
-  body:has(.mkt) .chatway--frame-container { left: 18px !important; right: auto !important; bottom: 162px !important; }
-}
+/* WhatsApp button: bottom-left, stacked above the back-to-top button (Smartsupp chat sits bottom-right) */
+.mkt .wa-float { position: fixed; left: 18px; bottom: 92px; z-index: 40; width: 58px; height: 58px; border-radius: 999px; background: #25d366; color: #fff; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(7, 94, 84, .28); transition: transform .2s, box-shadow .2s; }
+.mkt .wa-float:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(7, 94, 84, .34); }
+.mkt .wa-float:focus-visible { outline: 3px solid var(--green-700); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .mkt .wa-float, .mkt .wa-float:hover { transition: none; transform: none; } }
 .mkt .footer-brand a .ms { font-size: 18px; }
 .mkt .lcard .go .ms { font-size: 18px; }
 /* Translated nav labels run longer than English: keep them on one line, tighten spacing,

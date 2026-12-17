@@ -2619,6 +2619,55 @@ export const publicApi = {
   },
 };
 
+// ─── Website visitors ──────────────────────────────────────────────────
+
+export type VisitorRange = 'today' | '7d' | '30d' | '90d';
+
+export interface VisitorRow {
+  key: string | null;
+  views: number;
+  visitors: number;
+}
+
+export interface VisitorStats {
+  range: VisitorRange;
+  /** Each series bucket is one hour (today) or one day, as "YYYY-MM-DDTHH" in Nigerian time */
+  unit: 'hour' | 'day';
+  totals: { views: number; visitors: number };
+  previous: { views: number; visitors: number };
+  /** Visitors seen in the last 5 minutes */
+  liveVisitors: number;
+  series: { bucket: string; views: number; visitors: number }[];
+  pages: VisitorRow[];
+  sources: VisitorRow[];
+  countries: VisitorRow[];
+  devices: VisitorRow[];
+  browsers: VisitorRow[];
+  os: VisitorRow[];
+}
+
+export const analyticsApi = {
+  /** Counts a public page view. Fire-and-forget: never throws, never blocks the page. */
+  trackPageView: (data: { path: string; referrer?: string; utmSource?: string }) => {
+    fetch(`${API_BASE_URL}/analytics/pageview`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+      keepalive: true,
+      credentials: 'omit',
+    }).catch(() => {});
+  },
+
+  getVisitorStats: async (range: VisitorRange): Promise<VisitorStats> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/analytics/visitors?range=${range}`, {
+      headers: getAuthHeaders(),
+      cache: 'no-store',
+    });
+    const body = await handleResponse<any>(res);
+    return (body?.data ?? body) as VisitorStats;
+  },
+};
+
 // ─── Messages ──────────────────────────────────────────────────────────
 
 export type MessagingRole = 'SchoolAdmin' | 'Teacher' | 'Bursar' | 'AttendanceOfficer' | 'Student';

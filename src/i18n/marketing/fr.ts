@@ -45,6 +45,8 @@ export const fr: Record<string, string> = {
   "mk.cookie.all": "Tout accepter",
   "mk.cookie.label": "Avis sur les cookies",
   "mk.toTop": "Retour en haut",
+  "mk.whatsapp.label": "Écrivez-nous sur WhatsApp",
+  "mk.whatsapp.prefill": "Bonjour LeonEd, j'aimerais en savoir plus sur LeonEd pour mon école.",
   "mk.cta.eyebrow": "Commencez avec LeonEd",
   "mk.cta.title": "Prêt à numériser votre école ?",
   "mk.cta.desc": "LeonEd aide les écoles à passer moins de temps à lutter avec l'administration et plus de temps à se concentrer sur l'éducation et la croissance.",

@@ -2,6 +2,7 @@ import type { PageDict } from "./types";
 import { register } from "./register";
 import { auth } from "./auth";
 import { superadmin2 } from "./superadmin2";
+import { visitors } from "./visitors";
 import { superadmin } from "./superadmin";
 import { scanner } from "./scanner";
 import { portal } from "./portal";
@@ -27,7 +28,7 @@ import { grading } from "./grading";
 import { idCards } from "./idCards";
 import { messages } from "./messages";
 
-const pages: PageDict[] = [common, layout, dashboard, students, enroll, classes, faculty, teacher, attendance, results, staff, finance, approvals, reports, comms, rollover, settings, portal, scanner, staffAttendance, grading, idCards, messages, superadmin, superadmin2, auth, register];
+const pages: PageDict[] = [common, layout, dashboard, students, enroll, classes, faculty, teacher, attendance, results, staff, finance, approvals, reports, comms, rollover, settings, portal, scanner, staffAttendance, grading, idCards, messages, superadmin, superadmin2, visitors, auth, register];
 
 /** Dashboard and portal dictionaries, merged into LanguageProvider. Missing keys fall back to English. */
 export const appTranslations: Record<string, Record<string, string>> = {};

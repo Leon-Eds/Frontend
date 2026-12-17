@@ -46,6 +46,8 @@ export const shell = {
   "mk.cookie.all": "Accept all",
   "mk.cookie.label": "Cookie notice",
   "mk.toTop": "Back to top",
+  "mk.whatsapp.label": "Chat with us on WhatsApp",
+  "mk.whatsapp.prefill": "Hello LeonEd, I'd like to know more about LeonEd for my school.",
 
   "mk.cta.eyebrow": "Get started with LeonEd",
   "mk.cta.title": "Ready to digitize your school?",

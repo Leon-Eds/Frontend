@@ -38,7 +38,8 @@ import {
   AlertCircle,
   MessageSquare,
   ChevronsLeft,
-  ChevronsRight
+  ChevronsRight,
+  ChartColumn
 } from "lucide-react";
 
 const schoolNavigation = [
@@ -98,6 +99,7 @@ const superAdminNavigation = [
   { name: "Global Users", key: "layout.nav.global_users", href: "/super-admin/users", icon: Users },
   { name: "ID Cards", key: "layout.nav.id_cards", href: "/super-admin/id-cards", icon: CreditCard },
   { name: "Payment Logs", key: "layout.nav.payment_logs", href: "/super-admin/payments", icon: Banknote },
+  { name: "Website Visitors", key: "layout.nav.visitors", href: "/super-admin/visitors", icon: ChartColumn },
 ];
 
 interface SidebarProps {

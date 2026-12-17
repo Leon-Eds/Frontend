@@ -45,6 +45,8 @@ export const zh: Record<string, string> = {
   "mk.cookie.all": "全部接受",
   "mk.cookie.label": "Cookie 通知",
   "mk.toTop": "返回顶部",
+  "mk.whatsapp.label": "通过 WhatsApp 联系我们",
+  "mk.whatsapp.prefill": "您好 LeonEd，我想为我的学校进一步了解 LeonEd。",
   "mk.cta.eyebrow": "开始使用 LeonEd",
   "mk.cta.title": "准备好让您的学校数字化了吗？",
   "mk.cta.desc": "LeonEd 帮助学校减少在行政事务上的消耗，把更多时间投入到教育和发展中。",

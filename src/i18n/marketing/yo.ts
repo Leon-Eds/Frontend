@@ -45,6 +45,8 @@ export const yo: Record<string, string> = {
   "mk.cookie.all": "Gba gbogbo rẹ̀",
   "mk.cookie.label": "Ìkéde kúkì",
   "mk.toTop": "Padà sókè",
+  "mk.whatsapp.label": "Bá wa sọ̀rọ̀ lórí WhatsApp",
+  "mk.whatsapp.prefill": "Ẹ n lẹ́ o LeonEd, mo fẹ́ mọ̀ sí i nípa LeonEd fún ilé-ẹ̀kọ́ mi.",
   "mk.cta.eyebrow": "Bẹ̀rẹ̀ pẹ̀lú LeonEd",
   "mk.cta.title": "Ṣé o ti ṣetán láti sọ ilé-ìwé rẹ di dígítà?",
   "mk.cta.desc": "LeonEd ń ran àwọn ilé-ìwé lọ́wọ́ láti lo àkókò díẹ̀ lórí wàhálà ìṣàkóso, kí wọ́n sì lo àkókò púpọ̀ sí i lórí ẹ̀kọ́ àti ìdàgbàsókè.",

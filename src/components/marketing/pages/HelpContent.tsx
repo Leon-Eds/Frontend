@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Ms } from "../Ms";
 import { useMk } from "../useMk";
+import { openLiveChat } from "../ContactWidgets";
 import { CtaBand, FaqList, PageHero, SectionHead, copperLink, type FaqEntry } from "../sections";
 
 const answerLinks = {
@@ -117,21 +118,12 @@ function useSystemStatus() {
   return { status, check };
 }
 
-declare global {
-  interface Window {
-    $chatway?: { openChatwayWidget?: () => void };
-  }
-}
-
 export function SupportContent() {
   const { t } = useMk();
   const { status, check } = useSystemStatus();
   const items = [1, 2, 3, 4, 5].map((n) => ({ q: `mk.support.q${n}`, a: `mk.support.a${n}` }));
 
-  const openChat = () => {
-    if (window.$chatway?.openChatwayWidget) window.$chatway.openChatwayWidget();
-    else window.location.href = "mailto:admin@leoned.ng";
-  };
+  const openChat = () => openLiveChat(t("mk.whatsapp.prefill"));
 
   const statusLabel = { checking: "mk.support.statusChecking", ok: "mk.support.statusOk", down: "mk.support.statusDown" }[status];
   const statusColor = { checking: "var(--ink-3)", ok: "var(--green-600)", down: "#a93a2a" }[status];
