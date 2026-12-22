@@ -251,25 +251,20 @@ function FormClassResultsInner() {
         const classResults = await resultApi.getClassResults(targetClassId, activeTerm.id);
         const rData = (classResults as any)?.data || classResults;
         
-        // Check submission status: backend status field stays "Draft" even after submit,
-        // so we also check localStorage for a persisted submission flag
+        // The server's status is the source of truth: Submitted, Approved/Published, or
+        // "Revision Requested" when the admin sent the class back with a note
         const rawStatusStr = String((classResults as any)?.status || (classResults as any)?.approvalStatus || rData?.status || rData?.approvalStatus || "").trim().toLowerCase();
         let derivedStatus = "Pending";
         if (rawStatusStr === "approved" || rawStatusStr === "published") derivedStatus = "Approved";
         else if (rawStatusStr === "submitted") derivedStatus = "Submitted";
         else if (rawStatusStr === "revision requested" || rawStatusStr === "revision_requested") derivedStatus = "Revision Requested";
-        
-        // Check localStorage for persisted submission status
-        const submissionKey = `leoned_submitted_${targetClassId}_${activeTerm.id}`;
-        const storedStatus = localStorage.getItem(submissionKey);
-        if (storedStatus === "submitted" || storedStatus === "approved") {
-          derivedStatus = storedStatus === "approved" ? "Approved" : "Submitted";
-        }
-        // If admin requested revision, clear the localStorage flag
-        if (rawStatusStr === "revision requested" || rawStatusStr === "revision_requested") {
-          localStorage.removeItem(submissionKey);
-          derivedStatus = "Revision Requested";
-          
+
+        // Older versions kept a "submitted" flag in this browser that hid send-backs; remove it
+        try {
+          localStorage.removeItem(`leoned_submitted_${targetClassId}_${activeTerm.id}`);
+        } catch {}
+
+        if (derivedStatus === "Revision Requested") {
           const aComment = (classResults as any)?.adminComment || rData?.adminComment || (classResults as any)?.comment || rData?.comment || "";
           setAdminComment(aComment);
         }
@@ -482,10 +477,6 @@ function FormClassResultsInner() {
       };
       
       await resultApi.submit(formClass.classId || formClass.id, currentTerm.id, payload as any);
-      
-      // Persist submission status in localStorage since backend doesn't reflect it
-      const submissionKey = `leoned_submitted_${formClass.classId || formClass.id}_${currentTerm.id}`;
-      localStorage.setItem(submissionKey, "submitted");
       
       setClassStatus("Submitted");
       setAdminComment(null);

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import toast from 'react-hot-toast';
-import { CheckCircle2, AlertCircle, RefreshCw, Eye, Calendar, Sparkles, TrendingUp, ArrowRight, Clock, FileText, Loader2, FileCheck } from "lucide-react";
+import { CheckCircle2, AlertCircle, RefreshCw, Eye, Calendar, Sparkles, TrendingUp, ArrowRight, Clock, FileText, Loader2, FileCheck, History } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { resultApi, classApi, sessionApi } from "@/lib/api";
 import { useLanguage, localeFor, interpolate } from "@/components/LanguageProvider";
@@ -254,20 +254,7 @@ export default function ResultsApproval() {
         }
         return item;
       }));
-      // Notify teachers about the revision
-      try {
-        const { notificationsApi } = await import("@/lib/notifications");
-        notificationsApi.addNotification({
-          title: "Revision Requested",
-          message: `Results for ${selectedSubmission.className} need revision: ${rejectComment || "Please review and resubmit."}`,
-          type: "warning",
-          targetRole: ["Teacher", "Faculty"],
-          link: "/dashboard/faculty/revisions"
-        });
-      } catch (e) {
-        console.error("Failed to send revision notification", e);
-      }
-
+      // The backend tells the form teacher, with this note, on their dashboard
       toast.success(t("apr.rev_ok"));
       setIsRejectModalOpen(false);
       setSelectedSubmission(null);
@@ -394,7 +381,21 @@ export default function ResultsApproval() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header Section */}
-      <PageHeader icon={FileCheck} title={t("apr.title")} subtitle={t("apr.subtitle")} />
+      <PageHeader
+        icon={FileCheck}
+        title={t("apr.title")}
+        subtitle={t("apr.subtitle")}
+        actions={
+          <button
+            type="button"
+            onClick={() => router.push("/dashboard/approvals/revisions")}
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#053d26] shadow-sm hover:bg-gray-50"
+          >
+            <History className="h-4 w-4" />
+            {t("arh.link")}
+          </button>
+        }
+      />
 
       {/* Overview stats cards */}
       <div className="grid grid-cols-1 gap-6">

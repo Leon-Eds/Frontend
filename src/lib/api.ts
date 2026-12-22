@@ -812,6 +812,40 @@ export const authApi = {
   },
 };
 
+export interface ScoreSnapshot {
+  componentScores: Record<string, number | null>;
+  total: number;
+  grade: string;
+}
+
+export interface ScoreCorrectionEntry {
+  id: string;
+  studentName: string;
+  subjectName: string;
+  changedByName: string;
+  before: ScoreSnapshot;
+  after: ScoreSnapshot;
+  reason: string;
+  createdAt: string;
+}
+
+export interface RevisionHistoryItem {
+  id: string;
+  classId: string;
+  className: string;
+  formTeacherName: string | null;
+  termId: string;
+  termName: string | null;
+  sessionName: string | null;
+  /** Null for send-backs made before they were recorded */
+  requestedByName: string | null;
+  note: string;
+  requestedAt: string;
+  resubmittedAt: string | null;
+  approvedAt: string | null;
+  state: 'waiting' | 'resubmitted' | 'approved';
+}
+
 // Dashboard
 export const dashboardApi = {
   getSchoolDashboard: async (): Promise<DashboardStats> => {
@@ -1629,6 +1663,26 @@ export const scoreApi = {
     return result;
   },
 
+  /** School admin: correct one score while the class is sent back for revision. A reason is required. */
+  adminCorrect: async (data: { scoreId: string; componentScores: Record<string, number | null>; reason: string }) => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/score/admin-correct`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse<{ scoreId: string; before: ScoreSnapshot; after: ScoreSnapshot }>(res);
+  },
+
+  /** School admin: the corrections log for a class and term, newest first */
+  getCorrections: async (classId: string, termId: string): Promise<ScoreCorrectionEntry[]> => {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/score/corrections/${classId}/${termId}`, {
+      headers: getAuthHeaders(),
+      cache: 'no-store',
+    });
+    const body = await handleResponse<ScoreCorrectionEntry[]>(res);
+    return Array.isArray(body) ? body : [];
+  },
+
   getScoresheet: async (classId: string, subjectId: string, termId: string) => {
     const res = await fetchWithTimeout(`${API_BASE_URL}/score/class/${classId}/subject/${subjectId}/term/${termId}`, {
       headers: getAuthHeaders(),
@@ -1717,6 +1771,16 @@ export const resultApi = {
       headers: getAuthHeaders(),
     });
     return handleResponse(res);
+  },
+
+  /** Classes the school's admins sent back to form teachers, newest first */
+  getRevisionHistory: async (termId?: string): Promise<RevisionHistoryItem[]> => {
+    const q = termId ? `?termId=${encodeURIComponent(termId)}` : '';
+    const res = await fetchWithTimeout(`${API_BASE_URL}/result/revisions${q}`, {
+      headers: getAuthHeaders(),
+    });
+    const body = await handleResponse<any>(res);
+    return (body?.data?.items ?? body?.items ?? []) as RevisionHistoryItem[];
   },
 
   getPendingApprovalsCount: async () => {

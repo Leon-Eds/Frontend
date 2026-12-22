@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { CheckCircle2, AlertCircle, Loader2, FileText, Send, UserCheck, ShieldAlert, Award, FileSpreadsheet, Download, FileCheck } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, FileText, Send, UserCheck, ShieldAlert, Award, FileSpreadsheet, Download, FileCheck, PencilLine } from "lucide-react";
 import { resultApi, sessionApi, classApi, teacherPortalApi, attendanceApi, subjectApi, dashboardApi, studentApi, scoreApi, schoolApi, reportCardApi } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
@@ -425,6 +425,15 @@ function FormClassResultsInner() {
                     {isProcessing ? t("acr.processing") : t("acr.approve_results")}
                   </button>
                 </>
+              )}
+              {classStatus === "Revision Requested" && formClass && (
+                <button
+                  onClick={() => router.push(`/dashboard/approvals/correct-scores?classId=${formClass.classId || formClass.id}`)}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#053d26] font-bold hover:bg-gray-50 transition-all text-xs shadow-md print:hidden"
+                >
+                  <PencilLine className="h-3.5 w-3.5" />
+                  {t("csc.link")}
+                </button>
               )}
               {classStatus === "Approved" && (
                 <span className="px-4 py-2 rounded-full bg-green-50 text-green-700 font-bold border border-green-200 text-xs flex items-center gap-2">
