@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { languages, type Language } from "@/components/LanguageProvider";
 import { Ms } from "./Ms";
 import { useMk } from "./useMk";
+import { useFestiveSeason } from "@/lib/festive";
+import { Holly, Snowflake } from "@/components/festive/Festive";
 
 const SITE_LANGUAGES = languages;
 
@@ -62,6 +64,7 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [section, setSection] = useState("");
   const [lastPath, setLastPath] = useState(pathname);
+  const festive = useFestiveSeason();
 
   // On navigation: close the menu and forget the highlighted home section
   if (pathname !== lastPath) {
@@ -108,9 +111,15 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="topbar">
+      <div className={festive ? "topbar festive" : "topbar"}>
         <div className="container">
-          <p>{r("mk.topbar.text", { a: (c) => <Link href="/support">{c}</Link> })}</p>
+          {festive ? (
+            <p className="festive-greeting">
+              <Snowflake className="festive-flake" /> {t("mk.festive.greeting")}
+            </p>
+          ) : (
+            <p>{r("mk.topbar.text", { a: (c) => <Link href="/support">{c}</Link> })}</p>
+          )}
           <div className="topbar-links">
             <span>
               <Ms name="mail" />{" "}
@@ -128,6 +137,7 @@ export function SiteHeader() {
           <Link href="/" className="brand" aria-label={t("mk.nav.homeLabel")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/marketing/leoned-logo.png" alt="LeonEd" width={128} height={40} />
+            {festive && <Holly className="brand-holly" />}
           </Link>
           <nav className="nav-links" aria-label="Main">
             <Link href="/#architecture" className={navCls("/#architecture")}>{t("mk.nav.architecture")}</Link>

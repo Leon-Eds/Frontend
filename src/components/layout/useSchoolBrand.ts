@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { schoolApi, sessionApi } from "@/lib/api";
+import { festiveMode, useFestiveSeason, type FestiveMode } from "@/lib/festive";
 
 /**
  * The signed-in user's school: name, logo, motto, colour and the current session and term.
@@ -17,6 +18,8 @@ export interface SchoolBrand {
   /** City and state, else the address */
   place: string;
   primaryColor: string;
+  /** Festive season decorations: "auto" (1 Dec - 6 Jan) or "off" */
+  festive?: FestiveMode;
   session: string;
   term: { number: string; startDate: string; endDate: string } | null;
 }
@@ -31,7 +34,7 @@ const listeners = new Set<() => void>();
 
 /** The parts of the stored user and the school record this file reads */
 type StoredUser = { role?: string; schoolId?: string; SchoolId?: string; school?: { id?: string }; schoolName?: string; schoolTheme?: Record<string, string> };
-type SchoolRecord = { name?: string; logoUrl?: string; motto?: string; city?: string; state?: string; address?: string; schoolTheme?: { primaryColor?: string } | null };
+type SchoolRecord = { name?: string; logoUrl?: string; motto?: string; city?: string; state?: string; address?: string; schoolTheme?: { primaryColor?: string; festive?: string } | null };
 
 function currentUser(): { sId: string; role: string; user: StoredUser } | null {
   try {
@@ -101,6 +104,7 @@ async function load(force = false) {
       motto: (school.motto || "").trim(),
       place,
       primaryColor: school.schoolTheme?.primaryColor || "",
+      festive: festiveMode(school.schoolTheme?.festive),
       session: current?.name || "",
       term: term ? { number: String(term.termNumber), startDate: term.startDate, endDate: term.endDate } : null,
     };
@@ -136,6 +140,13 @@ const snapshot = () => (brand && brand.schoolId === loadedFor ? brand : null);
 
 export function useSchoolBrand(): SchoolBrand | null {
   return useSyncExternalStore(subscribe, snapshot, () => null);
+}
+
+/** True when festive decorations should show in the dashboard: in season, unless the school turned them off */
+export function useFestive(): boolean {
+  const season = useFestiveSeason();
+  const b = useSchoolBrand();
+  return season && b?.festive !== "off";
 }
 
 /** Week of the term (1-based) while today falls inside it */

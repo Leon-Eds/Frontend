@@ -124,6 +124,18 @@ export default function BroadcastHub() {
 
     fetchAnnouncements();
 
+    // From the festive season card on the dashboard: start from the ready-made holiday message
+    if (new URLSearchParams(window.location.search).get("template") === "season") {
+      let school = "";
+      try {
+        const u = JSON.parse(localStorage.getItem("leoned_user") || "{}");
+        const sId = u.schoolId || u.SchoolId || "";
+        school = JSON.parse(localStorage.getItem(`leoned_brand_${sId}`) || "{}").name || u.schoolName || "";
+      } catch {}
+      setTitle(t("fes.msg_title", { school }).trim());
+      setContent(t("fes.msg_body", { school }).trim());
+    }
+
     const storedLogs = localStorage.getItem("leoned_dispatch_logs");
     setDispatchLogs(storedLogs ? JSON.parse(storedLogs) : []);
 

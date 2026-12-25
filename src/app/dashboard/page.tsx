@@ -12,6 +12,7 @@ import GradingGuidePopup from "@/components/dashboard/GradingGuidePopup";
 import { useLanguage } from "@/components/LanguageProvider";
 import { GraduationCap, Users, FileText, UserPlus, FileOutput, Plus, Loader2, BookOpen, Calendar, Settings, CreditCard, X, LayoutDashboard } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
+import SeasonGreetingCard from "@/components/festive/SeasonGreetingCard";
 
 const AVAILABLE_SHORTCUTS = [
   { id: 'new-student', title: 'dash.sc.new_student', desc: 'dash.sc.new_student_d', href: '/dashboard/students/new', color: 'bg-[#053d26]', iconBg: 'bg-white/10', iconColor: 'text-white', icon: UserPlus, titleColor: 'text-white', descColor: 'text-green-200' },
@@ -201,6 +202,9 @@ export default function DashboardOverview() {
         title={t("dash.title")}
         subtitle={<>{welcomePre}<span className="text-[#f0a35e] font-semibold">{termLabel}</span>{welcomePost}</>}
       />
+
+      {/* Festive season: send parents a holiday message */}
+      {user?.role === "SchoolAdmin" && <SeasonGreetingCard />}
 
       {/* Warning if no teachers created */}
       {user?.role !== "SuperAdmin" && totalTeachers === 0 && (

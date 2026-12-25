@@ -6,13 +6,17 @@ import { useMk } from "../useMk";
 import { CtaBand, FaqList, SectionHead, StatsBand, copperLink, d } from "../sections";
 import { Hub } from "./Hub";
 import { PortalTabs } from "./PortalTabs";
+import { useFestiveSeason } from "@/lib/festive";
+import { Garland } from "@/components/festive/Festive";
 
 function Hero() {
   const { t, r } = useMk();
   const bars: [number, string][] = [[72, "JSS1"], [88, "JSS2"], [64, "JSS3"], [96, "SS1"], [80, "SS2"], [70, "SS3"]];
+  const festive = useFestiveSeason();
 
   return (
     <section className="hero">
+      {festive && <Garland className="hero-garland" />}
       <div className="container">
         <div className="hero-copy">
           <span className="hero-badge reveal">

@@ -678,11 +678,14 @@ export interface UpdateSchoolRequest {
   contactEmail?: string;
   contactPhone?: string;
   logoUrl?: string;
+  /** Merged into the stored theme by the server, so any part can be sent alone */
   schoolTheme?: {
-    primaryColor: string;
-    secondaryColor: string;
-    accentColor: string;
-    font: string;
+    primaryColor?: string;
+    secondaryColor?: string;
+    accentColor?: string;
+    font?: string;
+    /** Festive season decorations (1 Dec - 6 Jan) */
+    festive?: "auto" | "off";
   };
   bankAccountName?: string;
   bankName?: string;

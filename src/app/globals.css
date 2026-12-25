@@ -460,3 +460,17 @@ html.dark .dot-grid-overlay {
     padding: 20px;
   }
 }
+
+/* Festive season: light snow drifting down a dark band (src/components/festive) */
+.festive-snow {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.55) 1.2px, transparent 1.6px), radial-gradient(circle, rgba(255, 255, 255, 0.3) 1px, transparent 1.4px);
+  background-size: 90px 90px, 46px 46px;
+  background-position: 0 0, 23px 31px;
+  animation: festive-drift 40s linear infinite;
+}
+@keyframes festive-drift {
+  to { background-position: 0 900px, 23px 931px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festive-snow { animation: none; }
+}

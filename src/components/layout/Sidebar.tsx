@@ -6,10 +6,11 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { schoolApi, resultApi, authApi, bursarApi, sessionApi, attendanceApi, teacherPortalApi, idCardApi } from "@/lib/api";
 import { useUnreadMessages } from "./useUnreadMessages";
-import { useSchoolBrand } from "./useSchoolBrand";
+import { useSchoolBrand, useFestive } from "./useSchoolBrand";
 import { loginPathAfterLogout } from "@/lib/auth-redirect";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LeonEdLogoText } from "@/components/ui/LeonEdText";
+import { Holly } from "@/components/festive/Festive";
 import { 
   LayoutDashboard, 
   GraduationCap, 
@@ -123,6 +124,7 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
   const [unseenCardPaymentsCount, setUnseenCardPaymentsCount] = useState<number>(0);
   const unreadMessagesCount = useUnreadMessages();
   const brand = useSchoolBrand();
+  const festive = useFestive();
   const schoolLine = brand?.motto || brand?.place || "";
 
   useEffect(() => {
@@ -363,18 +365,21 @@ export default function Sidebar({ onClose, collapsed = false, onToggleCollapsed 
       {/* Logo Area */}
       <div className={`flex h-20 items-center justify-between px-6 border-b border-white/10 ${whenNarrow("lg:px-0 lg:justify-center")}`}>
         <Link href={role === "superadmin" ? "/super-admin" : demoRole === "AttendanceOfficer" ? "/dashboard/scanner" : "/dashboard"} className="flex items-center gap-3" onClick={handleNavClick}>
-          <div
-            className={`relative bg-white overflow-hidden shrink-0 flex items-center justify-center border-2 border-white/10 shadow-sm ${
-              schoolName === "LeonEd" ? `w-32 h-10 rounded-lg ${whenNarrow("lg:w-10 lg:rounded-full")}` : "w-10 h-10 rounded-full"
-            }`}
-          >
-            <Image
-              src={logoUrl || "/logo.png"}
-              alt={t("layout.school_logo")}
-              fill
-              sizes="150px"
-              className="object-contain p-1"
-            />
+          <div className="relative shrink-0">
+            <div
+              className={`relative bg-white overflow-hidden shrink-0 flex items-center justify-center border-2 border-white/10 shadow-sm ${
+                schoolName === "LeonEd" ? `w-32 h-10 rounded-lg ${whenNarrow("lg:w-10 lg:rounded-full")}` : "w-10 h-10 rounded-full"
+              }`}
+            >
+              <Image
+                src={logoUrl || "/logo.png"}
+                alt={t("layout.school_logo")}
+                fill
+                sizes="150px"
+                className="object-contain p-1"
+              />
+            </div>
+            {festive && <Holly className="absolute -top-3.5 -right-3.5 h-8 w-8 drop-shadow-sm" />}
           </div>
           <div className={`min-w-0 ${whenNarrow("lg:hidden")}`}>
             {schoolName !== "LeonEd" && (

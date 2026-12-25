@@ -85,6 +85,8 @@ export default function SettingsPage() {
   const [darkMode, setDarkMode] = useState(false);
   const [theme, setTheme] = useState('forest');
   const [font, setFont] = useState('sans');
+  const [festiveOn, setFestiveOn] = useState(true);
+  const [festiveSaving, setFestiveSaving] = useState(false);
 
   // Localization state
   const { language, setLanguage, t } = useLanguage();
@@ -217,6 +219,7 @@ export default function SettingsPage() {
             if (school?.timeZone) setSchoolTimeZone(school.timeZone);
             setSchoolLoaded(true);
             
+            setFestiveOn(school?.schoolTheme?.festive !== "off");
             // Attempt to load theme and font if they are coming from the backend directly
             if (school?.schoolTheme) {
               if (school.schoolTheme.font) {
@@ -492,6 +495,28 @@ export default function SettingsPage() {
       }
     } catch (_) {}
     setToast({ message: t("set.font_ok", { name: newFont.toUpperCase() }), type: 'success' });
+  };
+
+  const handleFestiveChange = async (on: boolean) => {
+    let sId = '';
+    try {
+      const user = JSON.parse(localStorage.getItem('leoned_user') || 'null');
+      sId = user?.schoolId || user?.SchoolId || '';
+    } catch (_) {}
+    if (!sId) return;
+    setFestiveOn(on);
+    setFestiveSaving(true);
+    try {
+      // The server merges this into the school's theme, keeping its colour and font
+      await schoolApi.update(sId, { schoolTheme: { festive: on ? 'auto' : 'off' } });
+      refreshSchoolBrand();
+      setToast({ message: t(on ? "fes.saved_on" : "fes.saved_off"), type: 'success' });
+    } catch (_) {
+      setFestiveOn(!on);
+      setToast({ message: t("fes.save_failed"), type: 'error' });
+    } finally {
+      setFestiveSaving(false);
+    }
   };
 
   const handleSaveLocalization = () => {
@@ -1202,6 +1227,27 @@ export default function SettingsPage() {
                 ))}
               </div>
             </div>
+
+            {/* Festive season decorations (school-wide) */}
+            {(userRole === "Admin" || userRole === "SuperAdmin") && (
+              <div className="mt-8 flex items-start justify-between gap-6">
+                <div>
+                  <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider mb-2" id="festive-label">{t("fes.setting_title")}</h3>
+                  <p className="text-xs text-gray-500 max-w-xl">{t("fes.setting_desc")}</p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={festiveOn}
+                  aria-labelledby="festive-label"
+                  disabled={festiveSaving}
+                  onClick={() => handleFestiveChange(!festiveOn)}
+                  className={`relative mt-1 inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${festiveOn ? 'bg-[#053d26]' : 'bg-gray-300'}`}
+                >
+                  <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${festiveOn ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

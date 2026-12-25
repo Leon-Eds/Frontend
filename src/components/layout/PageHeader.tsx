@@ -4,7 +4,8 @@ import type { ComponentType, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { useSchoolBrand, schoolLogo, termWeek } from "./useSchoolBrand";
+import { useSchoolBrand, useFestive, schoolLogo, termWeek } from "./useSchoolBrand";
+import { Garland } from "@/components/festive/Festive";
 
 /**
  * The branded band at the top of a dashboard page: icon, small label, title, subtitle and the
@@ -41,6 +42,7 @@ export default function PageHeader({
   school?: boolean;
 }) {
   const brand = useSchoolBrand();
+  const festive = useFestive();
   const crest = schoolLogo(brand);
   const label = eyebrow ?? (school && brand?.name ? brand.name : undefined);
   const motto = school ? brand?.motto : "";
@@ -55,6 +57,12 @@ export default function PageHeader({
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
       <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-[#f0a35e]/25 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
+      {festive && (
+        <>
+          <div aria-hidden className="festive-snow pointer-events-none absolute inset-0 opacity-70" />
+          <Garland hanging className="absolute top-0 right-0 hidden h-20 w-[min(26rem,60%)] sm:block" />
+        </>
+      )}
       {crest ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
